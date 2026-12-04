@@ -199,7 +199,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <tbody id="hist"></tbody></table>
   </section>
   <div class="status"><span><i class="dot" id="dot"></i><span id="stat">menghubungkan…</span></span><span id="src"></span></div>
-  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi 19.36 NEWS + FIB · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
+  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.44</span> NEWS + FIB · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
 </main>
 
 <script>
@@ -888,6 +888,7 @@ async function load(){
   }catch(e){ $("err").hidden=false; $("err").textContent="Tidak bisa menghubungi server aplikasi."; }
   tick();
 }
+fetch("/healthz",{cache:"no-store"}).then(r=>r.json()).then(j=>{ if(j&&j.version) $("appver").textContent = j.version; }).catch(()=>{});   // versi diambil dari server, bukan teks tetap
 async function cycle(){ await load(); setTimeout(cycle, cur==="NEWS" ? newsDelay : curTF==="M1" ? 20000 : ((last && last.signal) ? 30000 : 5000)); }
 document.body.classList.toggle("onnews", cur==="NEWS");
 document.body.classList.toggle("onm1", cur!=="NEWS" && curTF==="M1");

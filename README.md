@@ -1,4 +1,4 @@
-# Sinyal XAUUSD & NASDAQ (v19.43 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# Sinyal XAUUSD & NASDAQ (v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
 
 Aplikasi web (Flask, jalan di Vercel) yang menampilkan sinyal BUY/SELL untuk XAUUSD dan NASDAQ,
 radar berita ekonomi AS (CPI, PPI, NFP, FOMC, PCE), dan notifikasi lewat ntfy/Telegram.
@@ -7,7 +7,11 @@ Data harga bisa datang langsung dari MT5 lewat EA `SinyalMT5.mq5` (lihat `PANDUA
 > Bukan saran investasi. Sinyal adalah kecenderungan dari data, bukan prediksi atau jaminan. Uji di akun demo dulu.
 
 
-## Yang baru di v19.43: data USD pekan ini + notifikasi angka searah/berlawanan
+## Yang baru di v19.44: teks versi di footer
+
+- Footer halaman masih bertuliskan "Versi 19.36" karena teksnya tetap di `index.html`. Sekarang diambil dari server (`/healthz`), jadi selalu sama dengan `VERSION` di `app.py`. Tidak ada perubahan perilaku lain.
+
+## v19.43: data USD pekan ini + notifikasi angka searah/berlawanan
 
 - Faktor baru "Data USD pekan ini (Actual vs Forecast)" dari kalender (ADP, klaim pengangguran, JOLTS, ISM, dst.), hanya rilis yang terbit sebelum T-30; data yang relevan dengan jenis berita berbobot dua kali (`news_outlook.py`, bobot faktor 30%).
 - Setelah angka keluar, aplikasi mengabarkan sekali apakah angka SESUAI atau BERLAWANAN dengan arah yang dikunci (notifikasi dan kartu tab NEWS). Arah terkunci tidak berubah.
