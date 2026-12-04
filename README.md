@@ -1,4 +1,4 @@
-# Sinyal XAUUSD & NASDAQ (v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# Sinyal XAUUSD & NASDAQ (v19.43 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
 
 Aplikasi web (Flask, jalan di Vercel) yang menampilkan sinyal BUY/SELL untuk XAUUSD dan NASDAQ,
 radar berita ekonomi AS (CPI, PPI, NFP, FOMC, PCE), dan notifikasi lewat ntfy/Telegram.
@@ -6,6 +6,27 @@ Data harga bisa datang langsung dari MT5 lewat EA `SinyalMT5.mq5` (lihat `PANDUA
 
 > Bukan saran investasi. Sinyal adalah kecenderungan dari data, bukan prediksi atau jaminan. Uji di akun demo dulu.
 
+
+## Yang baru di v19.43: data USD pekan ini + notifikasi angka searah/berlawanan
+
+- Faktor baru "Data USD pekan ini (Actual vs Forecast)" dari kalender (ADP, klaim pengangguran, JOLTS, ISM, dst.), hanya rilis yang terbit sebelum T-30; data yang relevan dengan jenis berita berbobot dua kali (`news_outlook.py`, bobot faktor 30%).
+- Setelah angka keluar, aplikasi mengabarkan sekali apakah angka SESUAI atau BERLAWANAN dengan arah yang dikunci (notifikasi dan kartu tab NEWS). Arah terkunci tidak berubah.
+- Belum diuji dengan feed kalender sungguhan (hanya data tiruan); bobot dan skala masih perkiraan sampai ada hasil beberapa rilis. Tes: 357.
+
+## v19.42: gabungan arah terkunci T-30 + faktor Fed, geopolitik, indikator pendahulu
+
+- Mekanisme kunci tetap dari v19.41 (`news_direction.py`, T-30, tanpa tren H1/harga, hasil sama di instance mana pun). Ditambah tiga faktor judul dari `news_macro.py`: ekspektasi Fed, geopolitik (bobot kecil 6%, arah eskalasi = emas naik belum terbukti di rezim sekarang), dan indikator pendahulu per jenis berita (NFP: klaim pengangguran, ISM, ADP; CPI: bensin; dst.), semuanya hanya judul berstempel <= T-30.
+- Tes: 355 lolos. Tetap belum ada backtest dan pengambilan data internet belum diuji sungguhan.
+
+## v19.41: ARAH NEWS TERKUNCI (tanpa level, tidak berubah-ubah)
+
+- **Masalah:** arah pra-news lama dihitung dari tren H1 dan harga sekarang, jadi berubah mengikuti harga dan sering salah (NFP 4 Des: SELL dari harga, emas naik 66 poin).
+- **Sekarang (`news_direction.py`):** satu arah BUY/SELL untuk emas dihitung SEKALI pada T-30 menit (`NEWS_LOCK_MIN`, bawaan 30) lalu DIKUNCI (Redis bila ada; tanpa Redis tetap sama karena hanya memakai data berstempel waktu <= T-30). Tanpa Entry/SL/TP. Sebelum T-30 tidak ada arah ditampilkan.
+- **Sumber (tanpa kunci API):** imbal hasil 10 tahun, indeks dolar, minyak WTI, VIX, Nasdaq futures (Yahoo Finance; gerak 24 jam dan 3 hari dikali korelasi aktual 30 hari dengan emas), judul berita tentang berita itu, judul makro (minyak/Iran, peluang kenaikan Fed, dolar dan yield), riwayat reaksi, dan Forecast vs Previous. Tren H1 tidak dipakai.
+- **Notifikasi:** pertama kali terkirim setelah arah terkunci, lalu pengingat di T-10 dan T-5 dengan arah yang sama.
+- **Riwayat:** arah terkunci dicatat sebagai "Arah news (terkunci)" dan dinilai: benar bila 30 menit sejak rilis harga searah.
+- `NEWS_DIRECTION=0` mengembalikan perilaku v19.40. Sinyal setelah rilis tidak diubah.
+- **Belum teruji:** tidak ada backtest (data minyak/dolar historis tidak ada di aplikasi) dan pengambilan data Yahoo/RSS tidak bisa diuji dari lingkungan pengembangan tanpa internet; hanya diuji dengan data tiruan. Pantau akurasi di riwayat sebelum mempercayainya. Arah sebelum angka rilis tetap tebakan berdasar data, bukan prediksi.
 
 ## Yang baru di v19.36: seed riwayat harga dari MT5 untuk tab NEWS
 

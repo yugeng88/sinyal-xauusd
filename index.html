@@ -670,13 +670,17 @@ function renderNews(j){
   let dirTxt = s.direction==="WAIT"||!s.direction ? "TUNGGU" : s.direction;
   if(dirTxt==="TUNGGU" && s.lean) dirTxt = `TUNGGU 5 menit · arah awal ${s.lean}`;
   if(s.now_window && (s.direction==="BUY"||s.direction==="SELL")) dirTxt = s.direction + " NOW";
-  const title = {PRA:"Sinyal sebelum news", RILIS:"Sedang rilis", PASCA:"Sinyal setelah rilis", SELESAI:"Berita selesai"}[s.kind||f.status] || "Sinyal";
+  if(s.kind==="PRA" && s.lock_at && !s.locked) dirTxt = `belum dikunci (dikunci ${wibShort(s.lock_at).split(" ").pop()} WIB)`;
+  if(s.locked && (s.direction==="BUY"||s.direction==="SELL")) dirTxt = s.direction + " · TERKUNCI";
+  const title = {PRA:"Arah news", RILIS:"Sedang rilis", PASCA:"Sinyal setelah rilis", SELESAI:"Berita selesai"}[s.kind||f.status] || "Sinyal";
   const lv = s.levels ? `<div class="mini"><div><small>Entry</small><b>${px(s.levels.entry)}</b></div><div><small>Stop loss</small><b class="sl">${px(s.levels.stop_loss)}</b></div>
       <div><small>TP1</small><b class="tp">${px(s.levels.tp1)}</b></div><div><small>TP2</small><b class="tp">${px(s.levels.tp2)}</b></div></div>
       <p class="note" style="margin-top:6px">Jarak risiko ${fmt(s.levels.risk_points)} poin${s.levels.rr1!=null?` · TP1:SL = ${fmt(s.levels.rr1)}`:""}. Saat rilis, spread melebar dan slippage bisa membuat SL tereksekusi lebih jauh.</p>` : "";
   const sd = s.straddle ? `<div class="mini"><div><small>Buy hanya bila M5 close di atas</small><b>${px(s.straddle.buy_above)}</b></div><div><small>Sell hanya bila M5 close di bawah</small><b>${px(s.straddle.sell_below)}</b></div></div>
       <p class="note" style="margin-top:6px">${esc(s.straddle.note)} Gerak 60 menit yang biasa: ±${fmt(s.straddle.typical_move_60m)} poin.</p>` : "";
-  const reasons = (s.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join("");
+  const ld = f.locked_dir;
+  const lockedAfter = (ld && (ld.direction==="BUY"||ld.direction==="SELL") && s.kind!=="PRA") ? `<p class="note" style="margin:8px 0"><b>Arah news yang dikunci sebelum rilis: <span class="${esc(ld.direction)}">${esc(ld.direction)}</span></b> (${esc((ld.strength||"").toLowerCase())}, bukti ${ld.confidence}%). Tidak berubah setelah rilis; hasilnya dinilai di riwayat di bawah.${f.verdict?`<br><b>${esc(f.verdict.text)}</b>`:""}</p>` : "";
+  const reasons = (s.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join("") ;
   const fomc = f.type.startsWith("FOMC") ? `<p class="note" style="margin-top:10px"><b>FOMC punya dua sesi:</b> keputusan suku bunga pukul ${esc(wibShort(j.events.find(e=>e.type==="FOMC"&&e.date===f.date)?.t0 || f.t0).split(" ").pop())} WIB, lalu konferensi pers 30 menit sesudahnya. Konferensi pers sering membalik arah reaksi pertama, jadi dipelajari terpisah.</p>` : "";
   let stats = "";
   if(st.n){
@@ -707,13 +711,13 @@ function renderNews(j){
   const L = j.signal_log, BK = (L && L.by_kind) || {};
   const RES = {BENAR:["BENAR ✓","tp"], SALAH:["SALAH ✗","sl"], NETRAL:["NETRAL","WAIT"], "TIDAK TERUKUR":["tidak terukur","WAIT"]};
   const logRows = ((L && L.entries) || []).map(x=>{ const r = x.result ? RES[x.result]||[x.result,"WAIT"] : ["BERJALAN","WAIT"];
-    return `<tr><td>${esc(wibShort(x.issued))}</td><td>${esc(x.short)}<br><small>${x.kind==="BIAS"?"bias pra-news":x.kind==="PRA"?"sinyal pra-news":"sinyal entry"}</small></td><td class="${esc(x.direction)}">${esc(x.direction)}</td><td>${px(x.entry)}</td>
+    return `<tr><td>${esc(wibShort(x.issued))}</td><td>${esc(x.short)}<br><small>${x.kind==="BIAS"?"arah news (terkunci)":x.kind==="PRA"?"sinyal pra-news":"sinyal entry"}</small></td><td class="${esc(x.direction)}">${esc(x.direction)}</td><td>${px(x.entry)}</td>
       <td class="${r[1]}"><b>${esc(r[0])}</b>${x.why?`<br><small>${esc(x.why)}${x.move!=null?` · ${x.move>0?"+":""}${fmt(x.move)} poin`:""}</small>`:""}</td></tr>`; }).join("");
   const sline = (name, t) => t && t.total ? `<b>${name}:</b> ${t.resolved ? `<b class="tp">${t.benar} benar</b>, <b class="sl">${t.salah} salah</b> (akurasi ${t.acc}%)` : "belum ada yang selesai dinilai"}${t.netral?`, ${t.netral} netral`:""}${t.berjalan?`, ${t.berjalan} berjalan`:""}. ` : "";
-  const logSummary = sline("Sinyal pra-news", BK.PRA) + sline("Sinyal entry (setelah rilis)", BK.ENTRY) + sline("Bias pra-news", BK.BIAS);
+  const logSummary = sline("Sinyal pra-news", BK.PRA) + sline("Sinyal entry (setelah rilis)", BK.ENTRY) + sline("Arah news (terkunci)", BK.BIAS);
   const logCard = `<section class="card"><h2>Riwayat sinyal news</h2>
     <p class="note">${logSummary || "Belum ada sinyal news yang diterbitkan sejak pencatatan ini aktif."}
-      Sinyal berlevel: benar = TP1 tersentuh lebih dulu, salah = SL lebih dulu (sinyal pra-news dinilai sampai 60 menit setelah rilis, sinyal setelah rilis 60 menit sejak terbit). Bias pra-news: benar bila 30 menit sejak rilis harga searah bias.</p>
+      Sinyal berlevel: benar = TP1 tersentuh lebih dulu, salah = SL lebih dulu (sinyal pra-news dinilai sampai 60 menit setelah rilis, sinyal setelah rilis 60 menit sejak terbit). Arah news terkunci: benar bila 30 menit sejak rilis harga searah arah itu (tanpa level).</p>
     ${logRows ? `<table class="hist"><thead><tr><th>Terbit (WIB)</th><th>Berita</th><th>Arah</th><th>Entry</th><th>Hasil</th></tr></thead><tbody>${logRows}</tbody></table>` : ""}</section>`;
   const AN = f.analysis;
   const anList = AN ? AN.checklist.map(c=>`<li>${c.ok?"✅":"▫️"} <b>${esc(c.label)}</b>: ${esc(c.detail)}</li>`).join("") : "";
@@ -735,7 +739,7 @@ function renderNews(j){
       <div class="top"><div><h1 style="font-size:19px">${esc(f.label)}</h1><div class="sub">${esc(wibFull(f.t0))}<br>${esc(utcTxt(f.t0))}${f.confirmed?"":" · tanggal perkiraan"}</div></div><span class="pill ${f.status}">${STATUS[f.status]}</span></div>
       <div class="cd" id="cd" data-t0="${esc(f.t0)}">${esc(countdownText(f.t0))}</div>
       <div class="sub">XAUUSD ${f.live_price!=null?`<b style="color:var(--text)">${px(f.live_price)}</b>`:"(harga belum tersedia)"}${f.h1_label?` · tren H1: ${esc(f.h1_label)}`:""}${offX?` · disesuaikan ke broker (${sgn(offX.v)})`:""}</div>
-      <div class="sigbox"><div class="dir ${dirCls}">${esc(title)}: ${esc(dirTxt)}${s.strength?` (${esc(s.strength)})`:""}${s.confidence?` · kekuatan bukti ${s.confidence}%`:""}</div><ul>${reasons}</ul>${factorsHtml(s.factors)}${lv}${sd}
+      <div class="sigbox"><div class="dir ${dirCls}">${esc(title)}: ${esc(dirTxt)}${s.strength?` (${esc(s.strength)})`:""}${s.confidence?` · kekuatan bukti ${s.confidence}%`:""}</div><ul>${reasons}</ul>${lockedAfter}${factorsHtml(s.factors)}${lv}${sd}
         <p class="note" style="margin-top:8px">Kekuatan bukti = seberapa selaras faktor-faktor di atas, <b>bukan peluang menang</b>.</p></div>
       ${fomc}
     </section>

@@ -354,6 +354,13 @@ def pre_now():
 def news_pre_message(ev, sig, minutes_left, off=0.0, analysis=None):
     head = f"{ev['short']} {minutes_left:.0f} menit lagi · {wib(ev['t0'])}"
     lines = []
+    if sig.get("locked") and sig["direction"] in ("BUY", "SELL"):      # v19.41: arah terkunci, tanpa level
+        head += f" · ARAH {sig['direction']}"
+        lines.append(f"ARAH NEWS {sig['direction']} (terkunci, tidak berubah): {(sig.get('strength') or '').lower()}, kekuatan bukti {sig['confidence']}%.")
+        if sig.get("agree"):
+            lines.append(f"{sig['agree']} dari {sig['of']} faktor makro searah (dolar, yield, minyak, judul berita).")
+        lines.append("Tanpa level entry. Masuk 1-5 menit sebelum rilis, ukuran kecil. Taruhan pada angka rilis, bukan jaminan; spread melebar. Bukan saran investasi.")
+        return head, "\n".join(lines)
     now_win = sig["direction"] in ("BUY", "SELL") and 0 < minutes_left <= NOW_MIN and pre_now()
     if now_win:
         head += f" · {sig['direction']} NOW"
@@ -375,6 +382,11 @@ def news_pre_message(ev, sig, minutes_left, off=0.0, analysis=None):
                      f"(gerak umum 60 menit ±{st['typical_move_60m']:.0f} poin).")
     lines.append("Arah sebelum rilis sering berbalik oleh angka berita. Spread melebar saat rilis. Bukan saran investasi.")
     return head, "\n".join(lines)
+
+
+def news_verdict_message(ev, sig, vd):
+    """Setelah angka keluar: kabari apakah angka searah atau berlawanan dengan arah news yang dikunci."""
+    return f"{ev['short']} · angka {vd['state']} dengan arah {sig['direction']}", vd["text"] + "\nBukan saran investasi."
 
 
 def news_post_message(ev, sig, off=0.0):

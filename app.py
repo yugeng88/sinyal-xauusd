@@ -22,8 +22,10 @@ import news
 import news_calendar
 import news_context
 import news_dates
+import news_direction
 import news_intelligence
 import news_log
+import news_outlook
 import mt5_seed
 import news_momentum
 import news_store
@@ -31,7 +33,7 @@ import notify
 import page
 import signals
 
-VERSION = "19.36"
+VERSION = "19.43"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -708,7 +710,13 @@ def news_view(ev_id=None, now=None, manual=None):
     except Exception as e:  # noqa: BLE001  analisis tambahan tidak boleh merusak halaman
         analysis = None
     out_focus["analysis"] = analysis
-    if focus["status"] == "PRA" and -focus["minutes"] / 60.0 > news.pre_signal_hours():
+    if focus["status"] == "PRA" and news_direction.enabled():
+        # v19.41: arah news dikunci T-30 dari data makro (bukan harga/tren H1), tanpa level, tidak berubah.
+        sig = news_direction.signal(focus, summ, sur, ts)
+        if sig.get("direction") in ("BUY", "SELL") and 0 < -focus["minutes"] <= notify.NOW_MIN and notify.pre_now():
+            sig["now_window"] = True
+        out_focus["signal"] = sig
+    elif focus["status"] == "PRA" and -focus["minutes"] / 60.0 > news.pre_signal_hours():
         out_focus["signal"] = news.far_signal(focus["minutes"])           # masih jauh: tanpa arah
     elif focus["status"] == "PRA":
         pre = m5[(m5["time"] >= t0 - pd.Timedelta(minutes=60)) & (m5["time"] < t0)] if m5 is not None else None
@@ -716,11 +724,11 @@ def news_view(ev_id=None, now=None, manual=None):
         lo = None if pre is None or len(pre) < 6 else float(pre["low"].min())
         sig = news.pre_signal(summ, ctx, live, hi, lo, h1_score=h1_score, sur=sur)
         if os.getenv("NEWS_PRE_DIRECTION", "").strip().lower() in ("off", "0", "no"):
-            sig = news.no_direction(sig)               # prediksi arah pra-news dimatikan lewat env
+            sig = news.no_direction(sig)
         elif os.getenv("NEWS_REQUIRE_ANALYSIS", "").strip().lower() not in ("off", "0", "no"):
             sig = news_context.gate(sig, analysis, int(os.getenv("NEWS_MIN_ASPECTS", "") or news_context.MIN_ASPECTS))
         if sig.get("direction") in ("BUY", "SELL") and 0 < -focus["minutes"] <= notify.NOW_MIN and notify.pre_now():
-            sig["now_window"] = True                   # tab NEWS menulis BUY NOW / SELL NOW (hanya bila arah sudah lolos gerbang analisis)
+            sig["now_window"] = True
         out_focus["signal"] = sig
     elif focus["status"] in ("RILIS", "PASCA"):
         bar = None if m5 is None else m5[m5["time"] == t0]
@@ -734,6 +742,14 @@ def news_view(ev_id=None, now=None, manual=None):
             out_focus["signal"] = ps
     else:
         out_focus["signal"] = {"kind": "SELESAI", "direction": "WAIT", "reasons": ["Berita ini sudah selesai. Pilih berita berikutnya."]}
+    if news_direction.enabled() and focus["status"] in ("RILIS", "PASCA", "SELESAI"):
+        try:
+            out_focus["locked_dir"] = news_direction.peek(focus)
+            ld = out_focus["locked_dir"]
+            if ld and ld.get("direction") in ("BUY", "SELL") and focus["status"] != "SELESAI":
+                out_focus["verdict"] = news_outlook.verdict({"direction": ld["direction"]}, sur)   # angka searah atau berlawanan dengan arah terkunci
+        except Exception:  # noqa: BLE001
+            out_focus["locked_dir"] = None
     shown = [e for e in evs if e["status"] != "SELESAI"][:6] + [e for e in evs if e["status"] == "SELESAI"][-2:]
     shown.sort(key=lambda e: e["t0"])
     return {"now": ts.isoformat(), "events": shown, "focus": out_focus,
@@ -1039,10 +1055,14 @@ def cron_run(ts=None, click=None):
                 continue
             s = v["signal"]
             directional = s["direction"] in ("BUY", "SELL")
+            if news_direction.enabled() and not s.get("locked"):
+                continue                                              # belum T-30: tidak ada arah, jangan habiskan tahap notifikasi
             if directional:
                 news_log.record(ev, s, ts)
             an = v.get("analysis")
-            if an and an["fusion"]["bias"] in ("BUY", "SELL"):          # bias pra-news dicatat agar akurasinya terukur
+            if s.get("locked") and directional:                       # arah terkunci dicatat agar akurasinya terukur
+                news_log.record(ev, {"kind": "BIAS", "direction": s["direction"], "confidence": s.get("confidence")}, ts)
+            elif an and an["fusion"]["bias"] in ("BUY", "SELL") and not news_direction.enabled():
                 news_log.record(ev, {"kind": "BIAS", "direction": an["fusion"]["bias"], "confidence": an["fusion"]["confidence"]}, ts)
             title, msg = notify.news_pre_message(ev, s, left, off, analysis=an)
             claim = kst[stage]
@@ -1053,6 +1073,15 @@ def cron_run(ts=None, click=None):
                     notify.once(ksig)
                 sent.append({"jenis": f"news_pra_{stage}", "target": ev["id"], "hasil": r})
         elif ev["status"] == "PASCA":
+            vk = f"nwv:{ev['id']}"
+            if news_direction.enabled() and not notify.seen(vk):          # v19.43: angka searah/berlawanan dengan arah terkunci
+                vv = news_view(ev["id"], now=ts)["focus"]
+                vd = vv.get("verdict")
+                if vd and vd["state"] in ("SESUAI", "BERLAWANAN"):
+                    title, msg = notify.news_verdict_message(ev, {"direction": vv["locked_dir"]["direction"]}, vd)
+                    r = notify.deliver(vk, title, msg, 4, ["rotating_light" if vd["state"] == "BERLAWANAN" else "white_check_mark"], click)
+                    if r is not None:
+                        sent.append({"jenis": "news_verdict", "target": ev["id"], "hasil": r})
             key = f"nwq:{ev['id']}"
             if notify.seen(key):
                 continue
