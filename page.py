@@ -218,7 +218,8 @@ let OFF = null;                                   // diisi setelah ls() siap (li
 let SHARED = null;                                // true = penyesuaian juga dipakai notifikasi ntfy (Redis terpasang)
 const NATIVE = () => !!(last && last.signal && last.signal.broker_native);   // harga langsung dari MT5: tanpa penyesuaian
 const adj = x => (OFF && x!=null && !NATIVE()) ? x + OFF.v : x;
-const fp = (x,d=2) => fmt(adj(x),d);
+const fmtP = (n, d=2) => n == null ? "–" : Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const fp = (x,d=2) => fmtP(adj(x),d);
 
 function activeOf(sig){ return sig && sig.tracking ? sig.tracking.active : null; }
 function levelsOf(sig){ const A = activeOf(sig); return sig && sig.tracking ? (A ? A.levels : null) : (sig && sig.levels); }
@@ -508,11 +509,11 @@ function updateBroker(){
   const gap = Math.abs(p/ref-1)*100;
   out.innerHTML = `
     <div class="bgrid">
-      <div><small>Entry (harga broker)</small><b>${fmt(p)}</b></div>
-      <div><small>Stop loss</small><b class="sl">${fmt(p+sl)}</b><i>${sg(sl)} poin</i></div>
-      <div><small>Take profit 1</small><b class="tp">${fmt(p+tp[0])}</b><i>${sg(tp[0])} poin</i></div>
-      <div><small>Take profit 2</small><b class="tp">${fmt(p+tp[1])}</b><i>${sg(tp[1])} poin</i></div>
-      <div><small>Take profit 3</small><b class="tp">${fmt(p+tp[2])}</b><i>${sg(tp[2])} poin</i></div>
+      <div><small>Entry (harga broker)</small><b>${fmtP(p)}</b></div>
+      <div><small>Stop loss</small><b class="sl">${fmtP(p+sl)}</b><i>${sg(sl)} poin</i></div>
+      <div><small>Take profit 1</small><b class="tp">${fmtP(p+tp[0])}</b><i>${sg(tp[0])} poin</i></div>
+      <div><small>Take profit 2</small><b class="tp">${fmtP(p+tp[1])}</b><i>${sg(tp[1])} poin</i></div>
+      <div><small>Take profit 3</small><b class="tp">${fmtP(p+tp[2])}</b><i>${sg(tp[2])} poin</i></div>
       <div><small>Selisih ke harga aplikasi</small><b>${fmt(p-ref)}</b><i>${gap.toFixed(2)}%</i></div>
     </div>
     ${gap>0.5?'<p class="warn">Harga broker berbeda cukup jauh dari harga acuan sinyal ('+gap.toFixed(2)+'%). Sinyal mungkin sudah tidak relevan, atau angkanya salah ketik.</p>':""}${spHtml}`;
@@ -529,7 +530,7 @@ function renderCal(){
   const mins = Math.round((Date.now() - OFF.t)/60000);
   const old = mins > 360;
   out.innerHTML = calMsg + `<p class="note"><b>Aktif:</b> semua harga digeser ${OFF.v>0?"+":""}${fmt(OFF.v)} poin (broker/TV − data aplikasi), dikalibrasi ${mins<1?"baru saja":mins+" menit lalu"}${OFF.exact?` dari candle yang sama (${wibClock(OFF.pt)} WIB), jadi tepat`:""}.
-    ${OFF.age>120?`<br>Pembanding: harga aplikasi ${OFF.price!=null?fmt(OFF.price):""}${OFF.pt?" pukul "+wibClock(OFF.pt)+" WIB":""} (data tertinggal ${Math.round(OFF.age/60)} menit). Bila yang kamu ketik harga MT5 <i>sekarang</i>, hasilnya perkiraan.`:""}
+    ${OFF.age>120?`<br>Pembanding: harga aplikasi ${OFF.price!=null?fmtP(OFF.price):""}${OFF.pt?" pukul "+wibClock(OFF.pt)+" WIB":""} (data tertinggal ${Math.round(OFF.age/60)} menit). Bila yang kamu ketik harga MT5 <i>sekarang</i>, hasilnya perkiraan.`:""}
     ${old?`<br><span style="color:var(--wait)">Kalibrasi sudah lama. Ulangi bila selisih berubah (mis. pergantian kontrak atau spread melebar).</span>`:""}
     ${SHARED===true?'<br><span style="color:var(--buy)">Notifikasi ntfy ikut memakai penyesuaian ini.</span>':""}
     ${SHARED===false?'<br><span style="color:var(--wait)">Notifikasi ntfy BELUM ikut disesuaikan: penyimpanan bersama (Upstash Redis) belum dipasang di Vercel.</span>':""}
@@ -664,7 +665,7 @@ function renderNews(j){
   const v = $("newsview");
   if(!j.focus){ v.innerHTML = `<div class="card error">${esc(j.error||"Data berita belum tersedia.")}</div>`; return; }
   const f = j.focus, s = f.signal || {}, st = f.study || {n:0}, pr = f.progress || {};
-  const offX = loadOff("XAUUSD"), px = x => x==null ? "–" : fmt(offX ? x + offX.v : x);
+  const offX = loadOff("XAUUSD"), px = x => x==null ? "–" : fmtP(offX ? x + offX.v : x);
   const evs = j.events.map(e=>`<button class="ev ${e.status} ${e.id===f.id?"sel":""}" data-id="${esc(e.id)}">${esc(e.short)}${e.confirmed?"":" ≈"}<small>${esc(wibShort(e.t0))} · ${STATUS[e.status]||""}</small></button>`).join("");
   const dirCls = s.direction || "WAIT";
   let dirTxt = s.direction==="WAIT"||!s.direction ? "TUNGGU" : s.direction;
@@ -838,7 +839,7 @@ function renderM1(s){
 const MOMSTATE = {WAIT_PULLBACK:"Menunggu pullback ke zona entry", IN_ZONE:"Harga di zona entry", DEEP:"Pullback dalam: jangan tambah entry", NO_CONFIRM:"Gerakan besar, belum ada konfirmasi berita", CANCELLED:"Batal: impuls gagal"};
 function momCard(sym, r){
   if(!r || !r.impulse || !MOMSTATE[r.state]) return "";
-  const offv = loadOff(sym), px = x => x==null ? "–" : fmt(offv && !r.native ? x + offv.v : x);
+  const offv = loadOff(sym), px = x => x==null ? "–" : fmtP(offv && !r.native ? x + offv.v : x);
   const im = r.impulse, d = r.direction, pd = r.plan_direction || im.direction, lv = r.levels, ev = r.evidence || {};
   const dir = d==="BUY"||d==="SELL";
   const plan = dir && lv ? `<div class="status-box"><b>${pd==="BUY" ? "BUY LIMIT" : "SELL LIMIT"} ${px(lv.entry)}</b> (zona ${px(r.zone[0])}–${px(r.zone[1])})<br>
