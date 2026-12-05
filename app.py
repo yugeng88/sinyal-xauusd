@@ -1,4 +1,4 @@
-"""Aplikasi sinyal untuk XAUUSD dan NASDAQ: timeframe M5, M15, M30, H1 + konfirmasi M1.
+"""Aplikasi sinyal untuk XAUUSD, NASDAQ, dan BTCUSD: timeframe M5, M15, M30, H1 + konfirmasi M1.
 
 Dua mode, kode sama:
 - Server biasa:  python app.py  -> thread latar belakang memperbarui H1 tiap UPDATE_MINUTES
@@ -33,7 +33,7 @@ import notify
 import page
 import signals
 
-VERSION = "19.44"
+VERSION = "19.45"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -41,6 +41,7 @@ SETUP_ALERT = os.getenv("SETUP_ALERT", "0").strip() == "1"
 UPDATE_MINUTES = max(int(os.getenv("UPDATE_MINUTES", "15")), 1)   # khusus H1
 PORT = int(os.getenv("PORT", "8000"))
 SYMS = list(data.SYMBOLS)
+NEWS_SYMS = ("XAUUSD", "NASDAQ")          # lapisan NEWS/momentum hanya untuk dua ini; BTCUSD murni teknikal (v19.45)
 TFS = data.SIGNAL_TFS
 
 app = Flask(__name__, static_folder=None)
@@ -873,11 +874,14 @@ def momentum_compute(sym, ts=None, fetch=True):
     if not news_momentum.enabled():
         return {"symbol": sym, "state": "OFF", "direction": "WAIT", "label": "dimatikan (NEWS_MOMENTUM=0)",
                 "reasons": [], "warnings": [], "levels": None, "zone": None}
+    if sym not in NEWS_SYMS:
+        return {"symbol": sym, "state": "OFF", "direction": "WAIT", "label": "news momentum tidak dipakai untuk instrumen ini",
+                "reasons": [], "warnings": [], "levels": None, "zone": None}
     df = mom_candles(sym, fetch)
     base = news_momentum.detect(df, sym, ts)
     if not base.get("impulse") or base.get("state") in ("EXPIRED", "CANCELLED"):
         return _jsonable(base)
-    other = [o for o in SYMS if o != sym]
+    other = [o for o in NEWS_SYMS if o != sym]
     cross = None
     for o in other:
         cross = news_momentum.cross_of(news_momentum.detect(mom_candles(o, fetch), o, ts)) or cross
@@ -1025,7 +1029,7 @@ def cron_run(ts=None, click=None):
                 r = notify.deliver(ck, title, msg, 5, ["white_check_mark"], click)
                 if r is not None:
                     sent.append({"jenis": "konfirmasi_m1", "target": f"{sym}:{tf}", "hasil": r})
-    for sym in SYMS:                                   # NEWS MOMENTUM (v19.31); data MT5 sudah masuk lewat /api/mt5
+    for sym in NEWS_SYMS:                              # NEWS MOMENTUM (v19.31); data MT5 sudah masuk lewat /api/mt5
         try:
             r = momentum_run(sym, ts, click, fetch=mom_fetch_ok(sym, live_mt5))
             if r.get("direction") in ("BUY", "SELL"):
@@ -1342,7 +1346,7 @@ def mt5_ingest(j):
     for sym_in, blk in (j.get("symbols") or {}).items():
         sym = str(sym_in).upper()
         if sym not in SYMS or not isinstance(blk, dict):
-            out["notes"].append(f"{sym_in}: simbol tidak dikenal (pakai XAUUSD atau NASDAQ)")
+            out["notes"].append(f"{sym_in}: simbol tidak dikenal (pakai XAUUSD, NASDAQ, atau BTCUSD)")
             continue
         broker = str(blk.get("broker") or sym)[:40]
         spread = _clean_spread(blk.get("spread"))

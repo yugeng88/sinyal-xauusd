@@ -36,6 +36,9 @@ NOTE_QQQ = ("Memakai ETF QQQ (pelacak Nasdaq-100): harga dalam USD per unit ETF,
 NOTE_NQ = ("Memakai futures Nasdaq-100 (NQ=F): harga bisa berbeda dari "
            "indeks atau CFD NAS100/US100.")
 
+NOTE_BTC = ("Harga Bitcoin spot gabungan bursa (BTC-USD): bisa berbeda dari CFD BTCUSD di broker, "
+            "terutama saat pasar bergejolak. Pakai EA SinyalMT5 agar harga sama persis dengan broker.")
+
 # (penyedia, simbol, catatan bila ini pengganti). Dicoba berurutan.
 SYMBOLS = {
     "XAUUSD": {
@@ -53,6 +56,13 @@ SYMBOLS = {
             ("yahoo", "^NDX", None),
             ("td", "QQQ", NOTE_QQQ),
             ("yahoo", "NQ=F", NOTE_NQ),
+        ],
+    },
+    "BTCUSD": {                      # v19.45: Bitcoin, buka 24 jam sehari 7 hari seminggu
+        "label": "BTCUSD",
+        "candidates": [
+            ("td", "BTC/USD", None),
+            ("yahoo", "BTC-USD", NOTE_BTC),
         ],
     },
 }

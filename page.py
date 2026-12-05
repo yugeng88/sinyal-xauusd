@@ -5,7 +5,7 @@ HTML = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e1a">
-<title>Sinyal XAUUSD & NASDAQ</title>
+<title>Sinyal XAUUSD, NASDAQ & BTCUSD</title>
 <style>
 :root{
   --bg:#0b0e1a; --panel:#12162a; --line:#232a47; --text:#eef0f8; --mute:#8b93b3;
@@ -138,6 +138,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
   <div class="tabs" role="tablist" aria-label="Pilih instrumen">
     <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD">XAUUSD</button>
     <button class="tab" role="tab" id="tab-NASDAQ" data-sym="NASDAQ">NASDAQ</button>
+    <button class="tab" role="tab" id="tab-BTCUSD" data-sym="BTCUSD">BTCUSD</button>
     <button class="tab" role="tab" id="tab-NEWS" data-sym="NEWS">NEWS</button>
   </div>
   <div class="tfs" role="tablist" aria-label="Pilih timeframe">
@@ -207,7 +208,7 @@ const $ = id => document.getElementById(id);
 const fmt = (n, d=2) => n == null ? "–" : Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let last = null;
-const SYMS = ["XAUUSD","NASDAQ","NEWS"];
+const SYMS = ["XAUUSD","NASDAQ","BTCUSD","NEWS"];
 const TFS = ["M1","M5","M15","M30","H1"];
 const [h1_, h2_] = location.hash.replace("#","").toUpperCase().split("-");
 let cur = SYMS.includes(h1_) ? h1_ : "XAUUSD";

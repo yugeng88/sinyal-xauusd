@@ -17,7 +17,7 @@ SPIKE_PCT = float(os.getenv("SPIKE_PCT", "2.0"))    # per candle H1; diskalakan 
 ADX_MIN = 10   # filter konteks mesin strategi (v19.35: konstanta bernama; nilai tidak berubah)
 COOLDOWN_BARS = int(os.getenv("COOLDOWN_BARS", "4"))  # jeda setelah SL sebelum sinyal arah sama
 ZONE_R = float(os.getenv("ZONE_R", "0.5"))          # batas "mengejar" harga: 0,5 x jarak SL
-CONSENSUS_SYMBOLS = ("XAUUSD", "NASDAQ")            # instrumen yang memakai mesin 3-strategi
+CONSENSUS_SYMBOLS = ("XAUUSD", "NASDAQ", "BTCUSD")            # instrumen yang memakai mesin 3-strategi
 
 
 # ------------------------------------------------ filter tren H1 (v19.38, "Ide C" di backtest.py)
@@ -66,6 +66,11 @@ _PROFILE_DEFAULTS = {
                    zone_r=0.5, max_age_bars=2, risk_pct=1.0, point_value=100.0),
     "NASDAQ": dict(atr_mult=1.8, sl_min=1.2, sl_max=3.0, sl_buffer=0.1, rr="1,1.5,2",
                    zone_r=0.4, max_age_bars=2, risk_pct=0.5, point_value=1.0),
+    # BTCUSD (v19.45): sama berisiknya dengan indeks, tetapi tanpa jeda pasar dan sering gerak liar di akhir pekan.
+    # SL awal dilebarkan dari NASDAQ, risiko per trade dikecilkan. Asumsi awal, BELUM diuji backtest.
+    # point_value = USD per 1 poin harga per 1 lot; di kebanyakan broker 1 lot = 1 BTC jadi 1.0 (cek spesifikasi broker).
+    "BTCUSD": dict(atr_mult=2.0, sl_min=1.3, sl_max=3.2, sl_buffer=0.1, rr="1,1.5,2",
+                   zone_r=0.4, max_age_bars=2, risk_pct=0.3, point_value=1.0),
 }
 
 

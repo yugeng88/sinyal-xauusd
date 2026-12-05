@@ -5,7 +5,7 @@ Pengaturan lewat Environment Variables di Vercel:
   NTFY_SERVER           bawaan https://ntfy.sh
   NTFY_TOKEN            opsional, bila topik dilindungi
   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID    alternatif/tambahan
-  OFFSET_XAUUSD, OFFSET_NASDAQ            selisih harga broker minus data aplikasi (poin)
+  OFFSET_XAUUSD, OFFSET_NASDAQ, OFFSET_BTCUSD            selisih harga broker minus data aplikasi (poin)
   UPSTASH_REDIS_REST_URL/TOKEN (atau KV_REST_API_URL/TOKEN)   opsional: cegah notifikasi dobel
 """
 import json

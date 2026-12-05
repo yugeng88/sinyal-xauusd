@@ -1,4 +1,4 @@
-# Sinyal XAUUSD & NASDAQ (v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# Sinyal XAUUSD, NASDAQ & BTCUSD (v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
 
 Aplikasi web (Flask, jalan di Vercel) yang menampilkan sinyal BUY/SELL untuk XAUUSD dan NASDAQ,
 radar berita ekonomi AS (CPI, PPI, NFP, FOMC, PCE), dan notifikasi lewat ntfy/Telegram.
@@ -6,6 +6,16 @@ Data harga bisa datang langsung dari MT5 lewat EA `SinyalMT5.mq5` (lihat `PANDUA
 
 > Bukan saran investasi. Sinyal adalah kecenderungan dari data, bukan prediksi atau jaminan. Uji di akun demo dulu.
 
+
+## Yang baru di v19.45: pair BTCUSD
+
+- **Tab BTCUSD** di dasbor dengan M1/M5/M15/M30/H1, sinyal, notifikasi ntfy, dan penilaian sinyal sama seperti XAUUSD dan NASDAQ (mesin 3 strategi yang sama). Instrumen baru terdaftar di `data.py` (Twelve Data `BTC/USD`, lalu Yahoo `BTC-USD`) dan `signals.py` (profil risiko).
+- **EA `SinyalMT5.mq5` dan `SinyalMT5-spread.mq5` versi 1.10:** input baru `SimbolBTC` (bawaan `BTCUSD`; salin nama persis dari Market Watch, mis. `BTCUSDm`; kosongkan bila tidak dipakai). EA mengirim tiga instrumen dengan kunci `XAUUSD`, `NASDAQ`, `BTCUSD`. Pasang ulang EA, isi `SimbolBTC`, dan pastikan simbol ada di Market Watch.
+- **Profil risiko BTCUSD (asumsi awal, BELUM diuji backtest):** SL = 2,0 x ATR (batas 1,3 sampai 3,2 x ATR), TP 1R / 1,5R / 2R, risiko 0,3% per trade, nilai poin 1,0 USD per poin per lot. Ubah lewat env `ATR_MULT_BTCUSD`, `RR_BTCUSD`, `POINT_VALUE_BTCUSD`, dst. **Cek ukuran 1 lot dan nilai poin di broker Anda** (di banyak broker 1 lot = 1 BTC, di sebagian lain 0,01 atau 0,1 BTC).
+- **NEWS tidak dipakai untuk BTCUSD:** lapisan NEWS dan momentum berita tetap hanya XAUUSD dan NASDAQ (BTC tidak bergerak oleh rilis USD seperti emas dan indeks). BTCUSD murni teknikal. Konstanta `NEWS_SYMS` di `app.py`.
+- **Bitcoin buka 24 jam:** tidak ada jeda pasar, sehingga sinyal bisa muncul di akhir pekan saat emas dan Nasdaq tutup. EA kini tetap mengirim data akhir pekan karena BTC terus menghasilkan candle M1.
+- **Kuota data:** bila memakai Twelve Data tanpa EA, BTCUSD menambah permintaan. Dengan EA hidup, tidak ada tambahan. Atur `NOTIFY_TARGETS` (mis. `XAUUSD:M15,NASDAQ:M15,BTCUSD:M15`) agar BTCUSD ikut notifikasi.
+- Tes baru: `tests/test_btcusd.py`. Total 361 tes lolos.
 
 ## Yang baru di v19.44: teks versi di footer
 

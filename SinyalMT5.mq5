@@ -1,26 +1,28 @@
 //+------------------------------------------------------------------+
 //| SinyalMT5.mq5                                                     |
-//| Mengirim candle XAUUSD dan NAS100 dari broker kamu ke aplikasi    |
+//| Mengirim candle XAUUSD, NAS100, dan BTCUSD dari broker kamu ke aplikasi    |
 //| sinyal (sinyal-xauusd.vercel.app) setiap kali candle M1 tutup.    |
 //|                                                                   |
 //| EA ini TIDAK membuka, menutup, atau mengubah order apa pun.       |
 //| Ia hanya membaca harga dan mengirimnya lewat internet.            |
 //+------------------------------------------------------------------+
 #property copyright "Aplikasi sinyal pribadi"
-#property version   "1.00"
+#property version   "1.10"
 #property description "Kirim candle broker (M1-H1) ke aplikasi sinyal tiap menit. Tidak melakukan trading."
 
 input string AppUrl    = "https://sinyal-xauusd.vercel.app"; // Alamat aplikasi (tanpa / di akhir)
 input string Kunci     = "";       // Kunci: isi dengan CRON_SECRET dari Vercel
 input string SimbolXAU = "XAUUSD"; // Nama simbol emas di Market Watch (kosongkan bila tidak dipakai)
 input string SimbolNAS = "NAS100"; // Nama simbol NAS100 di Market Watch (kosongkan bila tidak dipakai)
+input string SimbolBTC = "BTCUSD"; // Nama simbol Bitcoin di Market Watch (kosongkan bila tidak dipakai)
 input int    JumlahBar = 1000;     // Jumlah candle per timeframe (minimal 150)
 
-string          KEYS[2] = {"XAUUSD", "NASDAQ"};    // nama instrumen di aplikasi
-string          SYMS[2];                           // nama simbol di broker
+#define NSYM 3
+string          KEYS[NSYM] = {"XAUUSD", "NASDAQ", "BTCUSD"};    // nama instrumen di aplikasi
+string          SYMS[NSYM];                           // nama simbol di broker
 ENUM_TIMEFRAMES TFS[4]  = {PERIOD_M5, PERIOD_M15, PERIOD_M30, PERIOD_H1};
 string          TFN[4]  = {"M5", "M15", "M30", "H1"};
-datetime        sentClosed[2][4];                  // candle tertutup terakhir yang sudah terkirim
+datetime        sentClosed[NSYM][4];                  // candle tertutup terakhir yang sudah terkirim
 datetime        lastMinute = 0;
 datetime        lastTry    = 0;
 int             okCount    = 0;
@@ -32,6 +34,7 @@ int OnInit()
   {
    SYMS[0] = SimbolXAU;
    SYMS[1] = SimbolNAS;
+   SYMS[2] = SimbolBTC;
    baseUrl = AppUrl;
    while(StringLen(baseUrl) > 0 && StringSubstr(baseUrl, StringLen(baseUrl) - 1) == "/")
       baseUrl = StringSubstr(baseUrl, 0, StringLen(baseUrl) - 1);
@@ -41,7 +44,7 @@ int OnInit()
       Alert("SinyalMT5: isi input 'Kunci' dengan CRON_SECRET dari Vercel.");
       return(INIT_PARAMETERS_INCORRECT);
      }
-   for(int s = 0; s < 2; s++)
+   for(int s = 0; s < NSYM; s++)
      {
       if(SYMS[s] == "")
          continue;
@@ -51,7 +54,7 @@ int OnInit()
          return(INIT_PARAMETERS_INCORRECT);
         }
      }
-   for(int s = 0; s < 2; s++)
+   for(int s = 0; s < NSYM; s++)
       for(int k = 0; k < 4; k++)
          sentClosed[s][k] = 0;
    EventSetTimer(5);
@@ -110,9 +113,9 @@ bool Push()
   {
    int off  = ServerOffset();
    int bars = (int)MathMax(JumlahBar, 150);
-   datetime closedNow[2][4];
-   int      gotBars[2][4];
-   for(int s = 0; s < 2; s++)
+   datetime closedNow[NSYM][4];
+   int      gotBars[NSYM][4];
+   for(int s = 0; s < NSYM; s++)
       for(int k = 0; k < 4; k++)
         {
          closedNow[s][k] = 0;
@@ -122,7 +125,7 @@ bool Push()
    string js = "{\"key\":\"" + Kunci + "\",\"sent\":" + IntegerToString((long)TimeGMT()) +
                ",\"server_offset\":" + IntegerToString(off) + ",\"symbols\":{";
    int ns = 0;
-   for(int s = 0; s < 2; s++)
+   for(int s = 0; s < NSYM; s++)
      {
       if(SYMS[s] == "")
          continue;
@@ -170,7 +173,7 @@ bool Push()
       Print("SinyalMT5: ", lastStatus);
       return(false);
      }
-   for(int s = 0; s < 2; s++)
+   for(int s = 0; s < NSYM; s++)
       for(int k = 0; k < 4; k++)
          if(gotBars[s][k] >= 130)                               // riwayat cukup: tandai terkirim
             sentClosed[s][k] = closedNow[s][k];
@@ -184,7 +187,7 @@ bool Push()
 void OnTimer()
   {
    datetime m = 0;
-   for(int s = 0; s < 2; s++)
+   for(int s = 0; s < NSYM; s++)
       if(SYMS[s] != "")
         {
          datetime t = iTime(SYMS[s], PERIOD_M1, 0);
@@ -207,6 +210,7 @@ void Show()
    int off = ServerOffset();
    Comment("SinyalMT5 -> " + baseUrl +
            "\nSimbol: " + (SYMS[0] == "" ? "-" : SYMS[0]) + " | " + (SYMS[1] == "" ? "-" : SYMS[1]) +
+           " | " + (SYMS[2] == "" ? "-" : SYMS[2]) +
            "\nJam server broker: UTC" + (off >= 0 ? "+" : "") + DoubleToString(off / 3600.0, 1) +
            "\nStatus: " + lastStatus);
   }

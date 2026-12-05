@@ -1,10 +1,10 @@
-PANDUAN MENGHUBUNGKAN MT5 KE APLIKASI SINYAL (Versi 15)
+PANDUAN MENGHUBUNGKAN MT5 KE APLIKASI SINYAL (Versi 16, EA 1.10 + BTCUSD)
 =========================================================
 
 Cara kerja
 ----------
 EA "SinyalMT5" berjalan di MT5 (PC/laptop atau VPS). Setiap candle M1 tutup,
-EA mengirim candle XAUUSD dan NAS100 dari broker kamu ke aplikasi. Aplikasi
+EA mengirim candle XAUUSD, NAS100, dan BTCUSD dari broker kamu ke aplikasi. Aplikasi
 menghitung sinyal dari harga broker itu sendiri, lalu mengirim notifikasi ntfy.
 Tidak perlu tombol "Samakan" dan tidak ada keterlambatan 10 menit.
 
@@ -32,13 +32,15 @@ B. PASANG EA DI PC/LAPTOP
    Centang "Allow WebRequest for listed URL", lalu tambahkan:
        https://sinyal-xauusd.vercel.app
    Klik OK.
-5. Di Market Watch, catat nama simbol PERSIS untuk emas dan NAS100
-   (contoh: XAUUSD, XAUUSD., NAS100, NAS100.). Titik di belakang ikut dihitung.
+5. Di Market Watch, catat nama simbol PERSIS untuk emas, NAS100, dan Bitcoin
+   (contoh: XAUUSD, XAUUSD., NAS100, BTCUSD, BTCUSDm). Titik atau huruf di
+   belakang ikut dihitung. Kosongkan input simbol yang tidak mau dipakai.
 6. Buka chart apa saja (misalnya XAUUSD M1). Di Navigator > Expert Advisors,
    seret SinyalMT5 ke chart. Di tab Inputs isi:
        Kunci     = CRON_SECRET kamu (yang dipakai di cron-job.org)
        SimbolXAU = nama simbol emas dari langkah 5
        SimbolNAS = nama simbol NAS100 dari langkah 5
+       SimbolBTC = nama simbol Bitcoin dari langkah 5 (kosongkan bila tidak dipakai)
    Klik OK.
 7. Dalam 1 menit, pojok kiri atas chart menampilkan "Status: OK ...".
    Kalau tertulis "DITOLAK MT5", ulangi langkah 4.
@@ -68,7 +70,7 @@ Pilihan 2: VPS Windows (misalnya VPS gratis dari broker)
 
 D. CARA MEMASTIKAN SUDAH JALAN
 ------------------------------
-- Dasbor tab NASDAQ/XAUUSD: muncul tulisan hijau
+- Dasbor tab NASDAQ/XAUUSD/BTCUSD: muncul tulisan hijau
   "Harga langsung dari MT5 kamu (...) · tidak perlu disamakan"
   dan "Sumber: MT5 ..." di bagian bawah.
 - Notifikasi ntfy berikutnya: entry/SL/TP sama dengan harga di MT5.
