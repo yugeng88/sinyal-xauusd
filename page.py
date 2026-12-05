@@ -62,7 +62,6 @@ h2{font-size:15px;margin-bottom:8px}
 .tab{flex:1;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:11px 8px;font:600 14px var(--font);cursor:pointer}
 .tab[aria-selected="true"]{color:var(--text);border-color:var(--accent);background:#1a1d33}
 .note-box{margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--wait);border:1px solid #5b4a1a;background:#2a2412;border-radius:8px;padding:8px 10px}
-.note-box.fib-live{color:var(--buy);border-color:#1f6b3a;background:#0f2a1a}.note-box.fib-live.inzone{border:2px solid var(--buy);background:#123420}.fib-live .note-box{color:var(--buy);border-color:#1f6b3a;background:#12331f}
 .CLOSED{color:var(--mute)}
 .brow{display:flex;gap:8px;margin:8px 0}
 .brow input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:600 16px var(--font)}
@@ -86,8 +85,6 @@ h2{font-size:15px;margin-bottom:8px}
 .calbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:#10142a}
 .calbox h3{font-size:14px;margin:0 0 4px}.calbox .brow{margin:8px 0}
 .offchip{font-size:12px;color:var(--wait);margin-top:4px}
-body.onm1 #main, body.onm1 #sumcard, body.onm1 #indcard, body.onm1 #histcard, body.onm1 #brokercard, body.onm1 #riskcard{display:none !important}
-#m1view{display:none} body.onm1 #m1view{display:grid;gap:14px}
 body.onnews .tfs, body.onnews #main, body.onnews #sumcard, body.onnews #indcard, body.onnews #histcard, body.onnews #brokercard, body.onnews #riskcard{display:none !important}
 #newsview{display:none} body.onnews #newsview{display:grid;gap:14px}
 #momview{display:none} body.onnews #momview{display:grid;gap:14px}
@@ -142,7 +139,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <button class="tab" role="tab" id="tab-NEWS" data-sym="NEWS">NEWS</button>
   </div>
   <div class="tfs" role="tablist" aria-label="Pilih timeframe">
-    <button class="tf" role="tab" data-tf="M1">M1</button>
     <button class="tf" role="tab" data-tf="M5">M5</button>
     <button class="tf" role="tab" data-tf="M15">M15</button>
     <button class="tf" role="tab" data-tf="M30">M30</button>
@@ -153,7 +149,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
   <div id="newsguard" class="guard" hidden></div>
   <section id="newsview"></section>
   <section id="momview"></section>
-  <section id="m1view"></section>
   <section class="card" id="main">
     <div class="empty" id="loading">Mengambil data pasar…</div>
   </section>
@@ -200,7 +195,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <tbody id="hist"></tbody></table>
   </section>
   <div class="status"><span><i class="dot" id="dot"></i><span id="stat">menghubungkan…</span></span><span id="src"></span></div>
-  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.44</span> NEWS + FIB · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
+  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.46</span> NEWS · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
 </main>
 
 <script>
@@ -209,7 +204,7 @@ const fmt = (n, d=2) => n == null ? "–" : Number(n).toLocaleString("en-US",{mi
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let last = null;
 const SYMS = ["XAUUSD","NASDAQ","BTCUSD","NEWS"];
-const TFS = ["M1","M5","M15","M30","H1"];
+const TFS = ["M5","M15","M30","H1"];
 const [h1_, h2_] = location.hash.replace("#","").toUpperCase().split("-");
 let cur = SYMS.includes(h1_) ? h1_ : "XAUUSD";
 let curTF = TFS.includes(h2_) ? h2_ : "H1";
@@ -252,66 +247,6 @@ function showGuard(list){
   const t = (list||[]).map(x=>x.text);
   g.hidden = !t.length || cur==="NEWS"; g.textContent = "⚠ " + t.join(" ⚠ ");
 }
-const FIBST = {
-  IN_ZONE:{cls:"ok", t:"DI ZONA ENTRY"}, WAIT_PULLBACK:{cls:"wait", t:"MENUNGGU PULLBACK"},
-  DEEP:{cls:"bad", t:"LEWAT ENTRY · dekat SL"}, INVALID:{cls:"bad", t:"SETUP BATAL"},
-  EXTENDED:{cls:"bad", t:"SUDAH LEWAT · jangan kejar"}, NO_SETUP:{cls:"wait", t:"BELUM ADA KAKI FIB"}
-};
-function rzTxt(f,i){
-  const z=f.rr_zone; if(!z) return fmt(f.rr[i]);
-  const a=z[0][i], b=z[1][i]; return a==null||b==null ? "-" : (a===b ? fmt(a) : fmt(a)+"–"+fmt(b));
-}
-function fibTfBox(tfs){
-  if(!tfs || !Object.keys(tfs).length) return "";
-  const rows = Object.entries(tfs).map(([t,x])=>{
-    const st = FIBST[x.status] || {cls:"wait", t:esc(x.status)};
-    return `<tr><td><b>${esc(t)}</b></td><td class="${x.direction}">${esc(x.direction)}</td><td>${st.t}</td>
-      <td>${esc(x.draw_label||"")}<br><small>${fp(x.start)} → ${fp(x.end)}</small></td><td>${fp(x.zone.from)} – ${fp(x.zone.to)}</td><td>${x.order?fp(x.order.entry)+" · "+fp(x.order.sl):fp(x.stop_loss)}</td></tr>`;
-  }).join("");
-  return `<details class="note-box" style="margin-top:12px"><summary><b>Fib tiap timeframe (M15–H4)</b></summary>
-    <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>TF</th><th>Arah</th><th>Status</th><th>Tarik · kaki</th><th>Area entry</th><th>Limit · SL</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="note">Kaki dipilih otomatis dari pivot terbaru di tiap timeframe (H4 dari gabungan candle). Bandingkan dengan garis yang Anda tarik di TradingView; bila beda, atur FIB_PIVOT / FIB_MIN_ATR. Aplikasi tidak bisa membaca gambar di TradingView.</p></details>`;
-}
-function orderBox(f){
-  const o = f.order; if(!o) return "";
-  const buy = o.side==="BUY_LIMIT", ob = f.ob;
-  const src = ob ? `${ob.type==="demand"?"OB demand":"OB supply"} ${fp(ob.bottom)} – ${fp(ob.top)}` : "OB tidak ditemukan di zona · memakai level entry Fib";
-  const warn = o.limit_ok ? "" : `<div class="sub warnline" style="margin-top:4px">Harga sudah di dalam OB: limit tidak bisa dipasang, tunggu atau pakai market.</div>`;
-  return `<div class="note-box" style="margin-top:8px"><b>${buy?"BUY LIMIT":"SELL LIMIT"} siap pasang</b> <small>(tanpa menunggu konfirmasi)</small>
-    <div class="grid" style="margin-top:8px">
-      <div class="cell"><small>${buy?"Buy limit":"Sell limit"}</small><b>${fp(o.entry)}</b></div>
-      <div class="cell"><small>Stop loss</small><b class="sl">${fp(o.sl)}</b></div>
-    </div>
-    <div class="sub" style="margin-top:6px">${src} · risiko ${fmt(o.risk_points)} poin · RR 1:${o.rr.map(x=>fmt(x)).join(" / ")}</div>${warn}</div>`;
-}
-function fibBox(f){
-  if(!f || !f.enabled) return "";
-  const st = FIBST[f.status] || {cls:"wait", t:esc(f.status)};
-  if(!f.direction) return `<div class="note-box" style="margin-top:12px"><b>Setup Fib Retracement</b><div class="sub">${esc(f.note||"")}</div></div>`;
-  const al = f.aligned_with_engine;
-  const alTxt = curTF==="M1" ? "" : al==null ? "Sinyal utama: belum ada arah." : (al ? "Searah dengan sinyal utama." : "BERLAWANAN dengan sinyal utama.");
-  const rows = (f.levels||[]).map(x=>`<div class="cell"><small>${esc(x.level)} · ${esc(x.role)}</small><b>${fp(x.price)}</b></div>`).join("");
-  const dead = f.status==="INVALID" || f.status==="EXTENDED";
-  const qual = (f.struct?`<div class="sub" style="margin-top:6px">${f.struct.ok?"✓":"⚠"} ${esc(f.struct.text)}</div>`:"")
-             + (f.div?`<div class="sub" style="margin-top:4px">✓ ${esc(f.div.text)}</div>`:"");
-  const inner = `<b>Setup Fib Retracement · ${esc(f.direction)} (tarik ${esc(f.leg.draw_label||f.leg.draw)})</b>
-    <div class="sub"><span class="warnline" style="font-weight:700">${st.t}</span> · ${esc(f.note||"")}</div>
-    ${orderBox(f)}${qual}
-    <div class="grid" style="margin-top:8px">
-      <div class="cell"><small>Area entry (0.63–0.78)</small><b>${fp(f.zone.from)} – ${fp(f.zone.to)}</b></div>
-      <div class="cell"><small>Titik balik (0.03)</small><b>${fp(f.turn)}</b></div>
-      <div class="cell"><small>Stop loss</small><b class="sl">${fp(f.stop_loss)}</b></div>
-      <div class="cell"><small>TP1 · RR 1:${rzTxt(f,0)}</small><b class="tp">${fp(f.tp[0])}</b></div>
-      <div class="cell"><small>TP2 · RR 1:${rzTxt(f,1)}</small><b class="tp">${fp(f.tp[1])}</b></div>
-      <div class="cell"><small>TP3 · RR 1:${rzTxt(f,2)}</small><b class="tp">${fp(f.tp[2])}</b></div>
-    </div>
-    <div class="sub" style="margin-top:8px">Kaki ${fp(f.leg.start)} → ${fp(f.leg.end)} (${fmt(f.leg.range)} poin) · posisi harga di fib ${fmt(f.ratio,2)} · ${alTxt}</div>
-    <details style="margin-top:8px"><summary class="sub">Semua level Fib</summary><div class="grid" style="margin-top:8px">${rows}</div></details>
-    <p class="note">Kecenderungan dari struktur harga, bukan prediksi. Level dihitung ulang tiap candle tertutup.</p>`;
-  if(!dead){ const live = f.status==="WAIT_PULLBACK" || f.status==="IN_ZONE";
-    return `<div class="note-box${live?" fib-live"+(f.status==="IN_ZONE"?" inzone":""):""}" style="margin-top:12px">${inner}</div>`; }
-  return `<details class="note-box" style="margin-top:12px"><summary class="sub"><b>Fib ${esc(f.direction)} (${esc(f.leg.draw_label||f.leg.draw)})</b> · ${st.t} <small>(tidak aktif, ketuk untuk detail)</small></summary><div style="margin-top:8px">${inner}</div></details>`;
-}
 function engineBox(se){
   if(!se) return "";
   const fam = se.families||{}, ctx = se.context||{};
@@ -331,13 +266,6 @@ function engineBox(se){
   return `<div class="note-box" style="margin-top:12px"><b>Mesin strategi · ${ok?"SINYAL":"TUNGGU"}</b>
     <div class="sub">${head}${!ok && why.length ? " · belum karena: "+why.join("; ") : ""}</div>
     <details><summary class="sub" style="cursor:pointer">Detail 7 setup</summary>${detail}</details></div>`;
-}
-function fibBoxes(fib){
-  if(!fib) return "";
-  const list = [fib, fib.alt].filter(Boolean);
-  const isDead = x => x.status==="INVALID" || x.status==="EXTENDED";
-  list.sort((a,b)=>Number(isDead(a))-Number(isDead(b)));           // setup aktif di atas, yang batal/lewat di bawah
-  return list.map(fibBox).join("");
 }
 function render(s){
   const sig = s.signal;
@@ -383,7 +311,7 @@ function render(s){
     <div class="bar" role="progressbar" aria-valuenow="${conf}" aria-valuemin="0" aria-valuemax="100"><div style="width:${conf}%"></div></div>
     <p class="note">Keselarasan strategi${A?" (saat terbit)":""}, bukan peluang profit.</p></div>
     ${engineBox(sig.strategy_engine)}
-    ${fibBoxes(sig.fib)}${fibTfBox(s.fib_tfs)}`;
+    `;
   $("sumcard").hidden = false; $("summary").textContent = s.summary || "";
   $("warn").hidden = !sig.warnings.length; $("warn").textContent = sig.warnings.join(" · ");
   const i = sig.indicators;
@@ -791,13 +719,12 @@ async function loadNews(force){
 
 function switchView(sym, tf){
   document.body.classList.toggle("onnews", sym==="NEWS");
-  document.body.classList.toggle("onm1", sym!=="NEWS" && tf==="M1");
   cur = sym; curTF = tf; seq++; last = null; lastConfirm = null; OFF = loadOff(sym); calMsg = ""; renderCal();
   $("bp").value = ls("bp_"+sym); $("sp").value = ls("sp_"+sym); $("brokercard").hidden = true;
   history.replaceState(null,"","#"+sym.toLowerCase()+"-"+tf.toLowerCase());
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.sym===sym));
   document.querySelectorAll(".tf").forEach(b=>b.setAttribute("aria-selected", b.dataset.tf===tf));
-  $("main").innerHTML = '<div class="empty" id="loading">Mengambil data pasar…</div>'; $("m1view").innerHTML = tf==="M1" ? '<div class="card empty">Mengambil data M1…</div>' : "";
+  $("main").innerHTML = '<div class="empty" id="loading">Mengambil data pasar…</div>';
   ["sumcard","indcard","histcard"].forEach(i=>$(i).hidden=true);
   $("err").hidden = true; $("src").textContent = ""; $("stat").textContent = "menghubungkan…";
   if(sym==="NEWS"){ history.replaceState(null,"","#news"); seq++; $("newsview").innerHTML = '<div class="card empty">Mengambil jadwal dan riwayat berita…</div>'; loadNews(); return; }
@@ -827,18 +754,6 @@ function renderHistory(sig){
   $("stats").textContent = !st ? "" : st.total === 0 ? "Belum ada sinyal yang selesai pada data ini." :
     `Dalam data ±${st.days} hari (${st.total} sinyal selesai): ${st.sl_first} kena SL sebelum TP1 (${Math.round(st.sl_first/st.total*100)}%), ${st.tp1plus} mencapai TP1 atau lebih (${st.tp3} sampai TP3), ${st.no_result} tanpa hasil (kedaluwarsa atau berbalik). Setelah SL, sinyal arah sama diblokir ${st.cooldown_bars} candle. Ini hasil data lalu, bukan jaminan ke depan.`;
   $("hist").innerHTML = rows.slice(0,10).map(x=>`<tr><td>${esc(x.time.slice(5,16).replace("T"," "))}</td><td class="${x.direction}">${x.direction}</td><td>${fp(x.entry)}</td><td>${esc(outText(x.outcome,x.tp_hit))}</td></tr>`).join("");
-}
-function renderM1(s){
-  showGuard(s.news_guard);
-  $("err").hidden = !s.error;
-  if(s.error) $("err").textContent = s.error;
-  const f = s.fib;
-  const head = `<div class="card"><h2>Fib M1 · ${esc(s.label||s.symbol)}</h2>
-    <p class="note">Hanya tampilan: tidak ada sinyal BUY/SELL dan tidak ada notifikasi di M1. Candle M1 berisik, jadi garis cepat berubah; pakai untuk melihat posisi harga terhadap garis Fib, bukan sebagai sinyal masuk.</p>
-    ${s.price!=null?`<div class="sub">Harga ${fp(s.price)} · candle tertutup terakhir ${esc((s.candle_time||"").slice(11,16))} UTC${s.market_closed?" · pasar tampaknya tutup":""}</div>`:""}</div>`;
-  const body = f && f.direction ? fibBoxes(f) : `<div class="card empty">${s.error?"":"Belum ada kaki Fib yang valid di M1 saat ini."}</div>`;
-  $("m1view").innerHTML = head + body;
-  $("src").textContent = s.source ? "Sumber: " + s.source : "";
 }
 // ---- NEWS MOMENTUM (v19.31): hanya tampil di tab NEWS. Rencana BUY/SELL LIMIT setelah gerakan mendadak (eksperimental)
 const MOMSTATE = {WAIT_PULLBACK:"Menunggu pullback ke zona entry", IN_ZONE:"Harga di zona entry", DEEP:"Pullback dalam: jangan tambah entry", NO_CONFIRM:"Gerakan besar, belum ada konfirmasi berita", CANCELLED:"Batal: impuls gagal"};
@@ -870,15 +785,6 @@ async function loadMom(my){
 async function load(){
   if(cur==="NEWS"){ await loadNews(); return; }
   const my = seq, sym = cur, tf = curTF;
-  if(tf==="M1"){
-    try{
-      const r = await fetch(`/api/signal?symbol=${sym}&tf=M1`,{cache:"no-store"}); const j = await r.json();
-      if(my!==seq) return;
-      last = j; lastFetch = Date.now(); renderM1(j);
-      $("dot").className = "dot"; $("stat").textContent = "Fib M1 diperbarui " + new Date().toLocaleTimeString("id-ID",{...WIB,hour:"2-digit",minute:"2-digit",hour12:false}).replace(".",":") + " WIB";
-    }catch(e){ $("err").hidden=false; $("err").textContent="Tidak bisa menghubungi server aplikasi."; }
-    return;
-  }
   try{
     const r = await fetch(`/api/signal?symbol=${sym}&tf=${tf}`,{cache:"no-store"}); const j = await r.json();
     if(my!==seq) return;               // pengguna sudah pindah tab
@@ -890,9 +796,8 @@ async function load(){
   tick();
 }
 fetch("/healthz",{cache:"no-store"}).then(r=>r.json()).then(j=>{ if(j&&j.version) $("appver").textContent = j.version; }).catch(()=>{});   // versi diambil dari server, bukan teks tetap
-async function cycle(){ await load(); setTimeout(cycle, cur==="NEWS" ? newsDelay : curTF==="M1" ? 20000 : ((last && last.signal) ? 30000 : 5000)); }
+async function cycle(){ await load(); setTimeout(cycle, cur==="NEWS" ? newsDelay : ((last && last.signal) ? 30000 : 5000)); }
 document.body.classList.toggle("onnews", cur==="NEWS");
-document.body.classList.toggle("onm1", cur!=="NEWS" && curTF==="M1");
 document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.sym===cur));
 document.querySelectorAll(".tf").forEach(b=>b.setAttribute("aria-selected", b.dataset.tf===curTF));
 $("bp").value = ls("bp_"+cur); $("sp").value = ls("sp_"+cur);

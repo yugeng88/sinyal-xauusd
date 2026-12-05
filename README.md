@@ -1,4 +1,10 @@
-# Sinyal XAUUSD, NASDAQ & BTCUSD (v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# Sinyal XAUUSD, NASDAQ & BTCUSD (v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+
+## Yang baru di v19.46: strategi Fibonacci dihapus
+
+- Seluruh fitur Fib Retracement dibuang: modul `fib_setup.py`, kartu Fib di dasbor, tabel Fib tiap timeframe, tab **M1** (isinya hanya Fib), notifikasi FIB BUY/SELL LIMIT, DI ZONA ENTRY dan BATAL, serta alasan/peringatan Fib di sinyal utama.
+- Sinyal utama (mesin strategi 3 keluarga), konfirmasi M1, NEWS, momentum, dan BTCUSD tidak diubah. Konfirmasi M1 tetap berjalan dari data M1 EA; hanya tab M1 yang dihapus.
+- Env `FIB_*` tidak dipakai lagi dan boleh dihapus dari Vercel/VPS. Bagian "Fib" di catatan versi lama di bawah hanya riwayat.
 
 Aplikasi web (Flask, jalan di Vercel) yang menampilkan sinyal BUY/SELL untuk XAUUSD dan NASDAQ,
 radar berita ekonomi AS (CPI, PPI, NFP, FOMC, PCE), dan notifikasi lewat ntfy/Telegram.

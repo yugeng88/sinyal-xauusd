@@ -17,7 +17,6 @@ import requests
 from flask import Flask, Response, jsonify, request
 
 import data
-import fib_setup
 import news
 import news_calendar
 import news_context
@@ -33,7 +32,7 @@ import notify
 import page
 import signals
 
-VERSION = "19.45"
+VERSION = "19.46"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -210,55 +209,8 @@ def maybe_notify_exit(sym, tf, sig, click=None):
                 _sent_log.append({"jenis": "melemah", "target": f"{sym}:{tf}", "hasil": res})
 
 
-def _fib_plan_ready(fs):
-    """Rencana limit dikirim saat harga sudah bergerak >= FIB_NOTIFY_PROGRESS (bawaan 0.30 = 30%) dari titik balik
-    (Fib 0.03) menuju tepi dekat zona entry (Fib 0.63), dan candle tertutup terakhir masih bergerak ke arah zona.
-    Contoh BUY: titik balik 3732.81, tepi zona 3724.57 -> sinyal keluar di harga <= 3730.34. 0 = langsung saat setup muncul."""
-    try:
-        need = float(os.getenv("FIB_NOTIFY_PROGRESS", "0.30"))
-    except ValueError:
-        need = 0.30
-    if need <= 0:
-        return True
-    p = fs.get("progress")
-    return p is not None and p >= need and bool(fs.get("toward_zone", True))
 
 
-def maybe_notify_fib(sym, tf, sig, click=None):
-    """Notifikasi Fib (tanpa menunggu konfirmasi): rencana BUY/SELL LIMIT + SL (dari Order Block) langsung saat setup
-    searah kaki terakhir muncul dan harga belum di zona; lalu saat harga masuk zona; lalu kabar batal bila
-    sebelumnya sudah diberitahukan. Masing-masing sekali per pasangan titik jangkar dan arah."""
-    if os.getenv("FIB_NOTIFY", "1").lower() in ("0", "off", "false", "no"):
-        return
-    tfs = [x.strip().upper() for x in os.getenv("FIB_NOTIFY_TFS", "M5,M15,M30,H1").split(",")]
-    f = sig.get("fib") or {}
-    if tf not in tfs or not f.get("direction") or sig.get("market_closed"):
-        return
-    try:
-        age = pd.Timestamp.now(tz="UTC") - pd.Timestamp(sig["candle_time"])
-        if age > pd.Timedelta(minutes=3 * tf_minutes(tf) + 5):
-            return                                      # data basi: jangan kirim kabar lama
-    except (KeyError, ValueError):
-        return
-    off = 0.0 if sig.get("broker_native") else notify.offset(sym)
-    for fs in (f, f.get("alt") or {}):
-        if not fs.get("direction"):
-            continue
-        base = f"fib:{sym}:{tf}:{fs['direction']}:{fs['leg']['start_time']}:{fs['leg']['end_time']}"
-        if fs is f and fs["status"] == "WAIT_PULLBACK" and fs.get("order") and _fib_plan_ready(fs) and \
-                os.getenv("FIB_NOTIFY_EARLY", "1").lower() not in ("0", "off", "false", "no"):
-            title, msg = notify.fib_message(sig["label"], tf, fs, off, plan=True)
-            r = notify.deliver(base + ":plan", title, msg, 4, ["triangular_ruler"], click or app_url())
-        elif fs["status"] == "IN_ZONE":
-            title, msg = notify.fib_message(sig["label"], tf, fs, off)
-            r = notify.deliver(base + ":zone", title, msg, 4, ["triangular_ruler"], click or app_url())
-        elif fs["status"] == "INVALID" and (notify.seen(base + ":zone") or notify.seen(base + ":plan")):
-            title, msg = notify.fib_message(sig["label"], tf, fs, off, invalid=True)
-            r = notify.deliver(base + ":inv", title, msg, 4, ["warning"], click or app_url())
-        else:
-            continue
-        if r is not None:
-            _sent_log.append({"jenis": "fib", "target": f"{sym}:{tf}", "hasil": r})
 
 
 def maybe_notify_signal(sym, tf, sig, click=None):
@@ -267,10 +219,6 @@ def maybe_notify_signal(sym, tf, sig, click=None):
     try:
         maybe_notify_exit(sym, tf, sig, click)
     except Exception:  # noqa: BLE001  - kabar keluar tidak boleh menggagalkan sinyal baru
-        pass
-    try:
-        maybe_notify_fib(sym, tf, sig, click)
-    except Exception:  # noqa: BLE001  - kabar Fib tidak boleh menggagalkan sinyal baru
         pass
     if REQUIRE_M1 and not SETUP_ALERT:
         return None                                    # v18: entry baru diumumkan setelah M1 terkonfirmasi (cron/MT5)
@@ -329,123 +277,20 @@ def pick():
     return (sym, tf) if sym in SYMS and tf in TFS else (None, None)
 
 
-def _fib_brief(f):
-    """Ringkasan satu blok Fib untuk perbandingan antar timeframe."""
-    if not f or not f.get("enabled") or not f.get("direction"):
-        return None
-    return {"direction": f["direction"], "status": f["status"], "start": f["leg"]["start"], "end": f["leg"]["end"],
-            "draw_label": f["leg"].get("draw_label"), "order": f.get("order"), "ob": f.get("ob"),
-            "zone": f["zone"], "stop_loss": f["stop_loss"], "tp": f["tp"], "turn": f.get("turn"), "ratio": f.get("ratio")}
 
 
-def fib_overview(sym):
-    """Fib tiap timeframe (M15, M30, H1, plus H4 dari candle H1) untuk dibandingkan dengan garis TradingView."""
-    out = {}
-    h4 = None
-    for t in ("M15", "M30", "H1"):
-        sg = None
-        try:
-            nat = mt5_signal(sym, t)
-            sg = nat["signal"] if nat else None
-        except Exception:  # noqa: BLE001
-            sg = None
-        if sg is None:
-            with lock:
-                sg = states[(sym, t)]["signal"]
-        sg = sg or {}
-        b = _fib_brief(sg.get("fib"))
-        if b:
-            out[t] = b
-        if sg.get("fib_h4") and (h4 is None or t == "H1"):
-            h4 = sg["fib_h4"]
-    b4 = _fib_brief(h4)
-    if b4:
-        out["H4"] = b4
-    return {k: out[k] for k in ("M15", "M30", "H1", "H4") if k in out}
 
 
-# ---------------------------------------------------- Fib M1 (hanya tampilan)
-def m1_fib_build(df, source, broker=None):
-    """Fib di M1 untuk TAMPILAN saja: tidak membuat sinyal, tidak masuk pelacakan, tidak pernah mengirim notifikasi.
-    Pivot dan ukuran kaki minimum dibuat lebih longgar karena candle M1 sangat berisik (FIB_M1_PIVOT, FIB_M1_MIN_ATR)."""
-    if df is None or len(df) < 60:
-        raise ValueError("Candle M1 terlalu sedikit untuk menghitung Fib (butuh minimal 60).")
-    t_now = pd.Timestamp.now(tz="UTC")
-    closed, _ = signals.split_closed(df, t_now, 1)
-    if len(closed) < 60:
-        raise ValueError("Candle M1 tertutup terlalu sedikit untuk menghitung Fib.")
-    try:
-        piv = int(os.getenv("FIB_M1_PIVOT", "6"))
-        min_atr = float(os.getenv("FIB_M1_MIN_ATR", "6"))
-    except ValueError:
-        piv, min_atr = 6, 6.0
-    a = float(signals.atr(closed).iloc[-1])
-    live = float(df["close"].iloc[-1])
-    fib = fib_setup.compute(closed, a, live, None, overrides={"pivot": piv, "min_atr": min_atr, "max_age": 120})
-    last_t = closed.iloc[-1]["time"]
-    age_min = max(0.0, (t_now - last_t).total_seconds() / 60 - 1)
-    return _jsonable({"fib": fib, "price": live, "atr": round(a, 3), "candle_time": last_t.isoformat(),
-                      "source": source, "broker_symbol": broker,
-                      "market_closed": age_min > data.TF["M1"]["stale_h"] * 60})
 
 
-def _m1fib_store(sym, df, source, broker):
-    """Dipanggil dari kiriman EA: hitung Fib M1 sekali per kiriman dan simpan (aman bila gagal)."""
-    try:
-        rec = {"m1fib": m1_fib_build(df, source, broker), "updated_at": now().isoformat()}
-    except Exception as e:  # noqa: BLE001
-        rec = {"m1fib": None, "error": f"{type(e).__name__}: {e}", "updated_at": now().isoformat()}
-    _mt5.setdefault("m1fib", {})[sym] = {**rec, "_read": time.time()}
-    notify.kv_set(f"mt5m1fib:{sym}", json.dumps(rec), ttl=900)
 
 
-def _m1fib_native(sym):
-    rec = _mt5.get("m1fib", {}).get(sym)
-    if not rec or time.time() - rec.get("_read", 0) > 20:
-        raw_v = notify.kv_get(f"mt5m1fib:{sym}")
-        if raw_v:
-            try:
-                got = json.loads(raw_v)
-                if not rec or got.get("updated_at", "") >= rec.get("updated_at", ""):
-                    rec = {**got, "_read": time.time()}
-                    _mt5.setdefault("m1fib", {})[sym] = rec
-            except ValueError:
-                pass
-    if rec and rec.get("updated_at") and (pd.Timestamp.now(tz="UTC") - pd.Timestamp(rec["updated_at"])) <= pd.Timedelta(minutes=5):
-        return rec
-    return None
 
 
-def api_signal_m1():
-    """Tab M1: hanya Fib. Tidak lewat refresh/track/notifikasi sinyal."""
-    sym = (request.args.get("symbol") or SYMS[0]).upper()
-    if sym not in SYMS:
-        return jsonify(error="Instrumen tidak dikenal", symbols=SYMS, timeframes=TFS + ["M1"]), 404
-    out = {"symbol": sym, "tf": "M1", "mode": "fib_only", "signal": None, "label": data.SYMBOLS[sym]["label"],
-           "now": now().isoformat(), "update_seconds": 60, "news_guard": calendar_guard(), "error": None}
-    if sym in mt5_alive_map():
-        rec = _m1fib_native(sym)
-        if rec and rec.get("m1fib"):
-            out.update(rec["m1fib"], updated_at=rec["updated_at"])
-            return jsonify(out)
-        if rec and rec.get("error"):
-            out["error"] = "Kiriman M1 dari MT5 belum cukup: " + rec["error"]
-            return jsonify(out)
-    c = get_m1(sym)
-    if c["df"] is None:
-        out["error"] = "Data M1 belum bisa diambil: " + (c["error"] or "belum ada data")
-        return jsonify(out)
-    try:
-        out.update(m1_fib_build(c["df"], c["source"]), updated_at=(c["at"] or now()).isoformat())
-    except Exception as e:  # noqa: BLE001
-        out["error"] = f"{type(e).__name__}: {e}"
-    return jsonify(out)
 
 
 @app.get("/api/signal")
 def api_signal():
-    if (request.args.get("tf") or "").upper() == "M1":
-        return api_signal_m1()                 # tab M1: hanya tampilan Fib
     sym, tf = pick()
     if sym is None:
         return jsonify(error="Instrumen atau timeframe tidak dikenal",
@@ -457,7 +302,7 @@ def api_signal():
         s.update(notify={"channels": notify.channels(), "last_cron": last_cron(),
                          "shared": bool(notify._redis()), "offset": notify.offset_record(sym)},
                  symbol=sym, tf=tf, update_seconds=60, next_update=None, now=now().isoformat(), mt5=True,
-                 news_guard=calendar_guard(), fib_tfs=fib_overview(sym))
+                 news_guard=calendar_guard())
         return jsonify(s)
     if request.args.get("force") == "1":
         with lock:
@@ -475,7 +320,7 @@ def api_signal():
     s.update(notify={"channels": notify.channels(), "last_cron": last_cron(),
                      "shared": bool(notify._redis()), "offset": notify.offset_record(sym)},
              symbol=sym, tf=tf, update_seconds=ttl_seconds(tf), next_update=nxt,
-             now=now().isoformat(), news_guard=calendar_guard(), fib_tfs=fib_overview(sym))
+             now=now().isoformat(), news_guard=calendar_guard())
     return jsonify(s)
 
 
@@ -1358,7 +1203,6 @@ def mt5_ingest(j):
             m1 = _mt5_frame(tfs["M1"], feed_time)
             if len(m1):
                 m1s[sym] = m1
-                _m1fib_store(sym, m1, f"MT5 {broker}", broker)      # tab M1 (tampilan saja)
         for tf in TFS:
             rows = tfs.get(tf)
             if not rows:

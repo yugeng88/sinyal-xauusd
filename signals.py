@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 
 import data as D
-import fib_setup
 
 ATR_MULT = float(os.getenv("ATR_MULT", "1.5"))     # jarak SL = ATR14 x ini
 RR_LEVELS = (2.0, 3.0, 4.0)                         # TP1, TP2, TP3
@@ -443,24 +442,6 @@ def analyze(df, source="", symbol="XAUUSD", label=None, note=None, tf="H1",
 
     levels = make_levels(direction, price, atr_v, symbol, struct) if direction != "WAIT" else None
 
-    # Setup Fib Retracement pengguna (blok tambahan; tidak mengubah arah/level sinyal utama).
-    fib = fib_setup.compute(df, atr_v, live_price, direction)
-    # Fib timeframe besar (H4) dari candle yang sama, untuk membandingkan dengan garis yang digambar di TradingView.
-    fib_htf = None
-    if tf in ("M15", "M30", "H1") and fib.get("enabled"):
-        fib_htf = fib_setup.compute_htf(df, minutes, live_price, direction)
-    if fib.get("direction") and not market_closed:
-        for fs in (fib, fib.get("alt") or {}):
-            if fs.get("status") != "IN_ZONE":
-                continue
-            fd = fs["direction"]
-            if direction in ("BUY", "SELL") and direction != fd:
-                warnings.append(f"Fib {fd} ada di zona entry ({fs['zone']['from']:,.2f} - {fs['zone']['to']:,.2f}) "
-                                f"tetapi sinyal utama {direction}. Jangan campur dua arah; pilih satu.")
-            else:
-                reasons.append(f"Fib {fd}: harga di zona entry ({fs['zone']['from']:,.2f} - {fs['zone']['to']:,.2f}), "
-                               f"SL {fs['stop_loss']:,.2f}, TP1 {fs['tp'][0]:,.2f}.")
-
     tail = df.tail(chart_bars)
     return {
         "symbol": symbol,
@@ -485,8 +466,6 @@ def analyze(df, source="", symbol="XAUUSD", label=None, note=None, tf="H1",
             "change_24h_pct": None if chg is None else round(chg, 2),
         },
         "levels": levels,
-        "fib": fib,
-        "fib_h4": fib_htf,
         "reasons": reasons,
         "warnings": warnings,
         "chart": [{"t": t.isoformat(), "c": round(float(x), 2)}
