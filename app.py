@@ -29,10 +29,11 @@ import mt5_seed
 import news_momentum
 import news_store
 import notify
+import icons
 import page
 import signals
 
-VERSION = "19.46"
+VERSION = "19.47"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -1318,6 +1319,34 @@ def healthz():
 @app.get("/")
 def index():
     return Response(page.HTML, mimetype="text/html")
+
+
+def _asset(body, mimetype):
+    r = Response(body, mimetype=mimetype)
+    r.headers["Cache-Control"] = "public, max-age=86400"
+    return r
+
+
+@app.get("/apple-touch-icon.png")
+@app.get("/apple-touch-icon-precomposed.png")
+def apple_touch_icon():
+    """Ikon layar utama iPhone (180x180) — tampilan GEGER v19.47."""
+    return _asset(icons.APPLE, "image/png")
+
+
+@app.get("/icon-192.png")
+def icon_192():
+    return _asset(icons.ICON_192, "image/png")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return _asset(icons.FAVICON, "image/x-icon")
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return _asset(json.dumps(icons.MANIFEST), "application/manifest+json")
 
 
 def internal_cron_loop():

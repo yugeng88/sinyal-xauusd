@@ -4,139 +4,212 @@ HTML = r'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0e1a">
-<title>Sinyal XAUUSD, NASDAQ & BTCUSD</title>
+<meta name="theme-color" content="#050816">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GEGER">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<title>GEGER Trading Signal</title>
 <style>
 :root{
-  --bg:#0b0e1a; --panel:#12162a; --line:#232a47; --text:#eef0f8; --mute:#8b93b3;
-  --buy:#4ade80; --sell:#f87171; --wait:#fbbf24; --accent:#e8845f;
+  --bg:#050816; --bg2:#0a1236; --panel:#0d1633; --panel2:#121f4d; --line:#1f3070; --text:#eaf0ff; --mute:#8e9bc7;
+  --buy:#22e08a; --sell:#ff5470; --wait:#fbbf24; --accent:#4f8cff; --accent2:#9b5cff; --cyan:#22d3ee;
+  --glow:0 0 0 1px rgba(79,140,255,.10),0 10px 30px rgba(0,0,0,.45);
   --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font-family:var(--font);
-  padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+html{scroll-padding-top:calc(150px + env(safe-area-inset-top,0px));-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;
+  padding:max(14px,env(safe-area-inset-top)) 16px calc(98px + env(safe-area-inset-bottom,0px));
   display:flex;justify-content:center;
-  background-image:radial-gradient(900px 400px at 85% -10%,#2a1a2e55,transparent),
-                   radial-gradient(700px 400px at 0% 100%,#16225255,transparent)}
-main{width:100%;max-width:460px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  background-image:radial-gradient(700px 380px at 0% -5%,rgba(59,92,255,.30),transparent 70%),
+                   radial-gradient(640px 420px at 100% 8%,rgba(155,92,255,.24),transparent 70%),
+                   radial-gradient(700px 400px at 50% 110%,rgba(34,211,238,.10),transparent 70%);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:60;
+  background:rgba(5,8,22,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+main{width:100%;max-width:460px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
 main>*{min-width:0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+
+/* ---- merek GEGER ---- */
+.brand{display:flex;align-items:center;gap:12px;padding:2px 2px 0}
+.brand img{width:48px;height:48px;border-radius:13px;display:block;
+  box-shadow:0 0 0 1px rgba(110,140,255,.5),0 0 24px rgba(79,140,255,.40)}
+.brand .bt{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.brand .bt b{font-size:25px;font-weight:900;letter-spacing:2px;
+  background:linear-gradient(90deg,#9fd0ff,#e4ecff 45%,#c3a0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .bt span{font-size:10.5px;letter-spacing:3.6px;color:var(--mute);margin-top:4px;font-weight:700}
+
+/* ---- tab instrumen & timeframe (menempel di atas) ---- */
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:grid;gap:10px;
+  margin:0 -16px;padding:8px 16px 9px;
+  background:linear-gradient(180deg,rgba(5,8,22,.97),rgba(5,8,22,.90));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(79,140,255,.14)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:linear-gradient(180deg,rgba(18,31,77,.78),rgba(9,16,44,.88));color:var(--mute);
+  border:1px solid var(--line);border-radius:14px;padding:9px 2px 8px;
+  font:700 11.5px var(--font);letter-spacing:.3px;cursor:pointer;transition:.18s}
+.tab .ti{display:block;width:21px;height:21px;line-height:0;opacity:.8}
+.tab .ti svg{width:100%;height:100%;display:block}
+#tab-XAUUSD .ti{color:#ffc83d} #tab-NASDAQ .ti{color:#46a6ff} #tab-BTCUSD .ti{color:#ffa23d} #tab-NEWS .ti{color:#b58cff}
+.tab[aria-selected="true"]{color:#fff;border-color:rgba(128,150,255,.95);
+  background:linear-gradient(180deg,rgba(52,88,224,.60),rgba(96,58,200,.50));
+  box-shadow:0 0 0 1px rgba(128,150,255,.35),0 0 20px rgba(88,110,255,.50)}
+.tab[aria-selected="true"] .ti{opacity:1}
+.tfs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tf{background:rgba(13,22,51,.85);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:8px 0;
+  font:700 13px var(--font);cursor:pointer;transition:.18s}
+.tf[aria-selected="true"]{color:#fff;border-color:transparent;background:linear-gradient(90deg,#2563ff,#5b7bff);
+  box-shadow:0 0 18px rgba(61,110,255,.60)}
+
+/* ---- kartu & tipografi ---- */
+.card{background:linear-gradient(160deg,rgba(19,31,74,.84),rgba(9,15,40,.92));
+  border:1px solid rgba(60,90,200,.32);border-radius:20px;padding:16px;
+  box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.05)}
+#main{border-color:rgba(100,130,255,.48);box-shadow:0 0 30px rgba(60,90,255,.20),var(--glow),inset 0 1px 0 rgba(255,255,255,.06)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-size:22px;font-weight:700;letter-spacing:.2px}
-.sub{color:var(--mute);font-size:13px;margin-top:4px}
-.badge{font-weight:700;font-size:14px;padding:6px 14px;border-radius:8px;border:1.5px solid currentColor}
-.BUY{color:var(--buy)} .SELL{color:var(--sell)} .WAIT{color:var(--wait)}
-.price{font-size:30px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
-.chart{margin-top:10px}
+.ttl{display:flex;align-items:center;gap:12px;min-width:0}
+.sico{flex:0 0 48px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14)}
+.sico svg{width:27px;height:27px;display:block}
+h1{font-size:22px;font-weight:800;letter-spacing:.3px}
+.sub{color:var(--mute);font-size:12.5px;margin-top:4px;line-height:1.4}
+.badge{font-weight:800;font-size:13px;letter-spacing:.8px;padding:7px 16px;border-radius:10px;border:1.5px solid currentColor;white-space:nowrap}
+.BUY{color:var(--buy)} .SELL{color:var(--sell)} .WAIT{color:var(--wait)} .CLOSED{color:var(--mute)}
+.badge.BUY{background:rgba(34,224,138,.12);box-shadow:0 0 18px rgba(34,224,138,.30)}
+.badge.SELL{background:rgba(255,84,112,.12);box-shadow:0 0 18px rgba(255,84,112,.32)}
+.badge.WAIT{background:rgba(251,191,36,.10);box-shadow:0 0 16px rgba(251,191,36,.24)}
+.badge.CLOSED{background:rgba(142,155,199,.10)}
+.price{font-size:40px;font-weight:800;margin-top:12px;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.05}
+.chart{margin-top:12px;border-radius:14px;background:rgba(4,8,24,.55);border:1px solid rgba(60,90,200,.22);padding:6px 4px 2px}
 svg{width:100%;height:auto;display:block}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);justify-content:center;margin-top:6px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);justify-content:center;margin-top:8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}
-.grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cell{padding:12px 14px;border-bottom:1px solid var(--line)}
-.cell:nth-child(odd){border-right:1px solid var(--line)}
-.cell:nth-last-child(-n+2){border-bottom:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cell{padding:12px 14px;border:1px solid rgba(60,90,200,.32);border-radius:14px;
+  background:linear-gradient(160deg,rgba(14,24,60,.88),rgba(7,12,32,.92))}
+.cell:has(b.tp){border-color:rgba(34,224,138,.38)}
+.cell:has(b.sl){border-color:rgba(255,84,112,.45)}
 .cell small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
-.cell b{font-size:18px;font-variant-numeric:tabular-nums}
+.cell b{font-size:19px;font-variant-numeric:tabular-nums}
 .tp{color:var(--buy)} .sl{color:var(--sell)}
-.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 6px}
-.bar>div{height:100%;background:var(--accent);border-radius:4px;transition:width .6s}
+.bar{height:8px;background:rgba(40,60,130,.45);border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.bar>div{height:100%;background:linear-gradient(90deg,#2f6bff,#8b5cf6 62%,#22d3ee);border-radius:6px;transition:width .6s;
+  box-shadow:0 0 12px rgba(100,120,255,.6)}
 .row{display:flex;justify-content:space-between;font-size:13px}
 .note{color:var(--mute);font-size:12px;line-height:1.5}
-h2{font-size:15px;margin-bottom:8px}
-.summary{font-size:14px;line-height:1.65;color:#d6daee}
+h2{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";flex:0 0 4px;height:15px;border-radius:2px;background:linear-gradient(180deg,#4f8cff,#9b5cff)}
+h3{font-size:14px}
+.summary{font-size:14px;line-height:1.65;color:#cfd8f5}
 .warn{margin-top:8px;font-size:13px;color:var(--wait)}
 .ind{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ind div{font-size:12px;color:var(--mute)} .ind b{display:block;color:var(--text);font-size:15px;margin-top:2px}
+.ind div{font-size:12px;color:var(--mute);background:rgba(7,12,32,.72);border:1px solid rgba(60,90,200,.26);border-radius:12px;padding:10px}
+.ind b{display:block;color:var(--text);font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums}
 .status{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--buy);margin-right:6px}
-.dot.stale{background:var(--wait)} .dot.err{background:var(--sell)}
-.error{border-color:#6b2a2a;background:#2a1417;color:#fecaca;font-size:13px;line-height:1.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--buy);margin-right:6px;box-shadow:0 0 8px var(--buy)}
+.dot.stale{background:var(--wait);box-shadow:0 0 8px var(--wait)} .dot.err{background:var(--sell);box-shadow:0 0 8px var(--sell)}
+.error{border-color:rgba(255,84,112,.55);background:linear-gradient(160deg,rgba(80,14,30,.7),rgba(40,8,18,.8));color:#ffd0d8;font-size:13px;line-height:1.5}
 .hist{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
-.hist td,.hist th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
-.hist th{color:var(--mute);font-weight:500}
-.stick{position:sticky;top:0;z-index:20;display:grid;gap:14px;
-  margin:calc(-1 * max(16px,env(safe-area-inset-top))) -16px -6px;
-  padding:max(16px,env(safe-area-inset-top)) 16px 6px;
-  background:rgba(11,14,26,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.tabs{display:flex;gap:8px}
-.tab{flex:1;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:11px 8px;font:600 14px var(--font);cursor:pointer}
-.tab[aria-selected="true"]{color:var(--text);border-color:var(--accent);background:#1a1d33}
-.note-box{margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--wait);border:1px solid #5b4a1a;background:#2a2412;border-radius:8px;padding:8px 10px}
-.CLOSED{color:var(--mute)}
+.hist td,.hist th{padding:7px 4px;border-bottom:1px solid rgba(60,90,200,.22);text-align:left}
+.hist th{color:var(--mute);font-weight:600}
+.hist td.BUY,.hist td.SELL{font-weight:700}
+.note-box{margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--wait);border:1px solid rgba(251,191,36,.45);
+  background:linear-gradient(135deg,rgba(120,80,10,.40),rgba(60,40,8,.36));border-radius:14px;padding:10px 12px}
 .brow{display:flex;gap:8px;margin:8px 0}
-.brow input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:600 16px var(--font)}
-.brow button{background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:0 14px;font:600 14px var(--font);cursor:pointer}
+.brow input,.nin input,.cain{background:rgba(4,8,24,.82);color:var(--text);border:1px solid var(--line);border-radius:12px;font-family:var(--font)}
+.brow input{flex:1;min-width:0;padding:12px;font-weight:600;font-size:16px}
+.brow input:focus,.nin input:focus,.cain:focus{outline:none;border-color:#5b7bff;box-shadow:0 0 0 3px rgba(91,123,255,.25)}
+.brow button{background:linear-gradient(90deg,#2563ff,#6a5cff);color:#fff;border:0;border-radius:12px;padding:0 16px;font:700 14px var(--font);cursor:pointer}
+#bclear{background:rgba(30,45,100,.75);color:var(--mute);border:1px solid var(--line)}
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.bgrid div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.bgrid div{background:rgba(7,12,32,.75);border:1px solid rgba(60,90,200,.30);border-radius:12px;padding:10px 12px}
 .bgrid small{display:block;color:var(--mute);font-size:11.5px;margin-bottom:3px}
 .bgrid b{font-size:16px;font-variant-numeric:tabular-nums}
 .bgrid i{display:block;font-style:normal;color:var(--mute);font-size:11.5px;margin-top:2px}
-.status-box{margin-top:10px;font-size:13px;line-height:1.55;border:1px solid #2c3a66;background:#141a33;border-radius:8px;padding:9px 11px}
+.status-box{margin-top:10px;font-size:13px;line-height:1.55;border:1px solid rgba(79,140,255,.38);
+  background:linear-gradient(135deg,rgba(25,45,110,.50),rgba(12,20,52,.62));border-radius:14px;padding:10px 12px}
 .status-box .mute{color:var(--mute)} .status-box .warnline{color:var(--wait)}
-.tfs{display:flex;gap:6px}
-.tf{flex:1;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:8px 0;font:600 13px var(--font);cursor:pointer}
-.tf[aria-selected="true"]{color:var(--text);border-color:#4a5688;background:#171c35}
-.confirm{margin-top:8px;font-size:13px;line-height:1.5;border-radius:8px;padding:9px 11px;border:1px solid var(--line)}
-.confirm.bad{border-color:#6b1f1f;background:#241010}.confirm.bad>b{color:var(--sell)}.confirm.ok>b{color:var(--buy)}
-.confirm.ok{border-color:#1f6b3d;background:#10241a}.confirm.wait{border-color:#6b5a1f;background:#241f10}.confirm.na{background:#171a2c}
+.confirm{margin-top:8px;font-size:13px;line-height:1.5;border-radius:14px;padding:10px 12px;border:1px solid var(--line)}
+.confirm.bad{border-color:rgba(255,84,112,.55);background:rgba(90,15,30,.45)}.confirm.bad>b{color:var(--sell)}.confirm.ok>b{color:var(--buy)}
+.confirm.ok{border-color:rgba(34,224,138,.50);background:rgba(10,60,40,.42)}.confirm.wait{border-color:rgba(251,191,36,.45);background:rgba(80,58,8,.40)}.confirm.na{background:rgba(18,26,60,.7)}
 .confirm ul{list-style:none;padding:0;margin:6px 0 0}.confirm li{display:flex;gap:6px;justify-content:space-between;font-size:12.5px;padding:2px 0}
 .confirm .y{color:var(--buy)}.confirm .n{color:var(--sell)}.confirm small{color:var(--mute)}
 .statline{font-size:12.5px;line-height:1.55;color:var(--mute);margin:0 0 10px}
-.calbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:#10142a}
+.calbox{border:1px solid rgba(60,90,200,.30);border-radius:14px;padding:11px 13px;margin-bottom:12px;background:rgba(8,14,38,.7)}
 .calbox h3{font-size:14px;margin:0 0 4px}.calbox .brow{margin:8px 0}
 .offchip{font-size:12px;color:var(--wait);margin-top:4px}
 body.onnews .tfs, body.onnews #main, body.onnews #sumcard, body.onnews #indcard, body.onnews #histcard, body.onnews #brokercard, body.onnews #riskcard{display:none !important}
 #newsview{display:none} body.onnews #newsview{display:grid;gap:14px}
 #momview{display:none} body.onnews #momview{display:grid;gap:14px}
 .evs{display:flex;flex-wrap:wrap;gap:6px}
-.ev{background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:600 12px var(--font);cursor:pointer;text-align:left;line-height:1.35}
-.ev.sel{color:var(--text);border-color:#4a5688;background:#171c35}.ev small{display:block;font-weight:500;color:var(--mute)}
-.ev.PASCA,.ev.RILIS{border-color:#6b5a1f}.ev.SELESAI{opacity:.6}
-.cd{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
-.guard{border:1px solid #6b5a1f;background:#2a2415;color:#f6c453;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
+.ev{background:rgba(13,22,51,.85);color:var(--mute);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:700 12px var(--font);cursor:pointer;text-align:left;line-height:1.35}
+.ev.sel{color:#fff;border-color:#6f86ff;background:linear-gradient(180deg,rgba(52,88,224,.45),rgba(96,58,200,.35));box-shadow:0 0 14px rgba(88,110,255,.4)}.ev small{display:block;font-weight:500;color:var(--mute)}
+.ev.PASCA,.ev.RILIS{border-color:rgba(251,191,36,.5)}.ev.SELESAI{opacity:.6}
+.cd{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0;letter-spacing:1px}
+.guard{border:1px solid rgba(251,191,36,.5);background:linear-gradient(135deg,rgba(120,80,10,.40),rgba(60,40,8,.36));color:#f6c453;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5}
 .calday{margin:14px 0 4px;font-weight:700;font-size:13px;color:var(--text)}
-.calslot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding-top:8px;border-top:1px dashed var(--line)}
+.calslot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding-top:8px;border-top:1px dashed rgba(60,90,200,.35)}
 .calrow{display:flex;gap:10px;padding:6px 0}.calrow .cur{flex:0 0 38px;font-weight:700;font-size:12px;color:var(--mute);padding-top:2px}
 .calrow .cb{flex:1;min-width:0}.calrow small{color:var(--mute);font-weight:500}.calrow .rd{margin-top:2px}
-.cain{width:78px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:600 13px var(--font)}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
-.pill.PRA{color:#7aa2ff;border-color:#35508f}.pill.RILIS{color:var(--sell);border-color:#6b2a2a}.pill.PASCA{color:var(--wait);border-color:#6b5a1f}
-.sigbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
-.sigbox .dir{font-size:20px;font-weight:700}.sigbox ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.55;color:#d6daee}
+.cain{width:78px;padding:4px 7px;font:600 13px var(--font);border-radius:8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.pill.PRA{color:#7aa2ff;border-color:#35508f}.pill.RILIS{color:var(--sell);border-color:rgba(255,84,112,.5)}.pill.PASCA{color:var(--wait);border-color:rgba(251,191,36,.5)}
+.sigbox{border:1px solid rgba(60,90,200,.32);border-radius:14px;padding:11px 13px;margin-top:10px;background:rgba(8,14,38,.55)}
+.sigbox .dir{font-size:20px;font-weight:800}.sigbox ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.55;color:#cfd8f5}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.mini div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.mini small{display:block;color:var(--mute);font-size:11.5px}.mini b{font-size:15px;font-variant-numeric:tabular-nums}
+.mini div{background:rgba(7,12,32,.75);border:1px solid rgba(60,90,200,.30);border-radius:12px;padding:9px 11px}.mini small{display:block;color:var(--mute);font-size:11.5px}.mini b{font-size:15px;font-variant-numeric:tabular-nums}
 .nin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .nin label{display:block;font-size:11.5px;color:var(--mute)}
-.nin input{width:100%;margin-top:4px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 8px;font:600 16px var(--font)}
-.nbtn{background:#1a1d33;color:var(--text);border:1px solid #4a5688;border-radius:8px;padding:10px 14px;font:600 14px var(--font);cursor:pointer;width:100%}
-.sur{margin-top:10px;font-size:13px;line-height:1.55;border:1px solid #2c3a66;background:#141a33;border-radius:8px;padding:9px 11px}
+.nin input{width:100%;margin-top:4px;padding:10px 8px;font:600 16px var(--font)}
+.nbtn{background:linear-gradient(90deg,#2563ff,#6a5cff);color:#fff;border:0;border-radius:14px;padding:12px 14px;font:700 14px var(--font);cursor:pointer;width:100%;box-shadow:0 8px 24px rgba(60,90,255,.40)}
+.sur{margin-top:10px;font-size:13px;line-height:1.55;border:1px solid rgba(79,140,255,.38);background:rgba(20,32,80,.55);border-radius:12px;padding:10px 12px}
 .fac{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px;line-height:1.5}
-.fac li{padding:4px 0;border-top:1px solid var(--line);color:#d6daee}.fac li:first-child{border-top:0}
+.fac li{padding:5px 0;border-top:1px solid rgba(60,90,200,.25);color:#cfd8f5}.fac li:first-child{border-top:0}
 .fac b{font-variant-numeric:tabular-nums}
-details.fold>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#d6daee}
+details.fold>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:flex-start;align-items:center;gap:6px;color:#dbe3ff}
 details.fold>summary::-webkit-details-marker{display:none}
-details.fold>summary::after{content:"+";color:var(--mute);font-size:18px;line-height:1}
+details.fold>summary::after{content:"+";color:var(--accent);font-size:20px;line-height:1;margin-left:auto}
 details.fold[open]>summary::after{content:"\2212"}
 details.fold[open]>summary{margin-bottom:10px}
 section.card.foldcard{padding:12px 16px}
 section.card.foldcard+section.card.foldcard{margin-top:8px}
 details.how summary{cursor:pointer;font-weight:700;font-size:15px}
-details.how ol{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:#d6daee}
+details.how ol{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:#cfd8f5}
 details.how li{margin-bottom:6px}
 .empty{color:var(--mute);font-size:14px;text-align:center;padding:18px 0}
-.disc{text-align:center;color:var(--mute);font-size:12px}
+.disc{text-align:center;color:var(--mute);font-size:12px;line-height:1.5}
+a{color:#8cc2ff}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.bar>div{transition:none}}
+
+/* ---- navigasi bawah ---- */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(5,8,22,.80),rgba(5,8,22,.97));
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(79,140,255,.28)}
+.bnav>div{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bnav button{background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;
+  font:600 11px var(--font);padding:2px 0;cursor:pointer}
+.bnav .bi{width:44px;height:30px;border-radius:12px;display:grid;place-items:center;transition:.18s}
+.bnav .bi svg{width:21px;height:21px;display:block}
+.bnav button.on{color:#fff}
+.bnav button.on .bi{background:linear-gradient(135deg,#2563ff,#7a5cff);box-shadow:0 0 18px rgba(80,110,255,.70)}
+@media (prefers-reduced-motion:reduce){.bar>div,.tab,.tf,.bnav .bi{transition:none}}
 </style>
 </head>
 <body>
 <main>
+  <header class="brand"><img src="/icon-192.png" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
   <div class="stick">
   <div class="tabs" role="tablist" aria-label="Pilih instrumen">
-    <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD">XAUUSD</button>
-    <button class="tab" role="tab" id="tab-NASDAQ" data-sym="NASDAQ">NASDAQ</button>
-    <button class="tab" role="tab" id="tab-BTCUSD" data-sym="BTCUSD">BTCUSD</button>
-    <button class="tab" role="tab" id="tab-NEWS" data-sym="NEWS">NEWS</button>
+    <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD"><span class="ti" aria-hidden="true"></span><span>XAUUSD</span></button>
+    <button class="tab" role="tab" id="tab-NASDAQ" data-sym="NASDAQ"><span class="ti" aria-hidden="true"></span><span>NASDAQ</span></button>
+    <button class="tab" role="tab" id="tab-BTCUSD" data-sym="BTCUSD"><span class="ti" aria-hidden="true"></span><span>BTCUSD</span></button>
+    <button class="tab" role="tab" id="tab-NEWS" data-sym="NEWS"><span class="ti" aria-hidden="true"></span><span>NEWS</span></button>
   </div>
   <div class="tfs" role="tablist" aria-label="Pilih timeframe">
     <button class="tf" role="tab" data-tf="M5">M5</button>
@@ -195,11 +268,25 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <tbody id="hist"></tbody></table>
   </section>
   <div class="status"><span><i class="dot" id="dot"></i><span id="stat">menghubungkan…</span></span><span id="src"></span></div>
-  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.46</span> NEWS · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
+  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.47</span> NEWS · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
 </main>
+
+<nav class="bnav" aria-label="Navigasi"><div>
+  <button type="button" data-nav="home" class="on"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></span>Beranda</button>
+  <button type="button" data-nav="his"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span>Riwayat</button>
+  <button type="button" data-nav="ana"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M10.3 20V5M15.6 20v-9.5M20.5 20v-5"/></svg></span>Analitik</button>
+  <button type="button" data-nav="set"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>Pengaturan</button>
+</div></nav>
 
 <script>
 const $ = id => document.getElementById(id);
+const ICONS = {
+  XAUUSD:{c:"#ffc83d", s:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 6.5h9.2l2.3 5.2H5.1z"/><path d="M2.6 12.9h8.4l1 3.9H1.5zM13 12.9h8.4l1.1 3.9H14z" opacity=".82"/><path d="M1.5 18h21v1.6h-21z" opacity=".5"/></svg>'},
+  NASDAQ:{c:"#46a6ff", s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5.2 4 3L20.5 6"/><path d="M15 6h5.5v5.5"/></svg>'},
+  BTCUSD:{c:"#ffa23d", s:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><text x="12" y="16.8" text-anchor="middle" font-size="13.5" font-weight="900" fill="#050816" font-family="Arial,Helvetica,sans-serif">B</text></svg>'},
+  NEWS:{c:"#b58cff", s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.6"/><path d="M8 8.2h8M8 12h8M8 15.8h5"/></svg>'}
+};
+document.querySelectorAll(".tab").forEach(b=>{ const i = ICONS[b.dataset.sym], t = b.querySelector(".ti"); if(i && t) t.innerHTML = i.s; });
 const fmt = (n, d=2) => n == null ? "–" : Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let last = null;
@@ -232,12 +319,13 @@ function chartSVG(sig){
   let lo=Math.min(...vals), hi=Math.max(...vals), pad=(hi-lo)*.06||1; lo-=pad; hi+=pad;
   const x=i=>pl+i*(W-pl-pr)/(pts.length-1), y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
   const path = pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p.c).toFixed(1)).join("");
-  let g = `<path d="${path}" fill="none" stroke="#c9cfee" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const area = path + "L" + x(pts.length-1).toFixed(1) + " " + (H-pb) + "L" + x(0).toFixed(1) + " " + (H-pb) + "Z";
+  let g = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8cff" stop-opacity=".38"/><stop offset="1" stop-color="#4f8cff" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#cg)"/><path d="${path}" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   const line=(v,c,l,dash)=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" ${dash?'stroke-dasharray="4 3"':''}/>
     <text x="${W-pr+4}" y="${y(v)+3.5}" fill="${c}" font-size="10">${l}</text>`;
   if(L){
-    g += line(L.entry,"#8b93b3","Entry",true) + line(L.stop_loss,"#f87171","SL",true);
-    L.tp.forEach((v,i)=>{ g += line(v,"#4ade80","TP"+(i+1),true); });
+    g += line(L.entry,"#9fb0e6","Entry",true) + line(L.stop_loss,"#ff5470","SL",true);
+    L.tp.forEach((v,i)=>{ g += line(v,"#22e08a","TP"+(i+1),true); });
   }
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik harga penutupan H1, 48 candle terakhir">${g}</svg>`;
 }
@@ -297,7 +385,7 @@ function render(s){
     <div class="cell"><small>Take profit 3 · RR 1:${L.rr[2]}</small><b class="tp">${fp(L.tp[2])}</b></div>
     <div class="cell"><small>Jarak risiko</small><b>${fmt(L.risk_points)}</b></div>` : "";
   $("main").innerHTML = `
-    <div class="top"><div><h1>${esc(sig.label || sig.symbol)}</h1><div class="sub">${esc(sig.timeframe)} · candle tertutup ${esc(sig.candle_time.slice(0,16).replace("T"," "))} UTC</div></div>
+    <div class="top"><div class="ttl"><span class="sico" style="color:${(ICONS[sig.symbol]||{}).c||"#8cc2ff"}">${(ICONS[sig.symbol]||{}).s||""}</span><div><h1>${esc(sig.label || sig.symbol)}</h1><div class="sub">${esc(sig.timeframe)} · candle tertutup ${esc(sig.candle_time.slice(0,16).replace("T"," "))} UTC</div></div></div>
     <span class="badge ${badgeCls}">${badgeTxt}</span></div>
     <div class="price">${fp(live)}</div>
     ${sig.broker_native?`<div class="offchip" style="color:var(--buy)">Harga langsung dari MT5 kamu (${esc(sig.broker_symbol||"")}) · tidak perlu disamakan</div>`
@@ -305,7 +393,7 @@ function render(s){
     ${status}
     ${sig.note?`<div class="note-box">${esc(sig.note)}</div>`:""}
     <div class="chart">${chartSVG(sig)}</div>
-    ${L?`<div class="legend"><span><i style="background:#8b93b3"></i>Entry</span><span><i style="background:#f87171"></i>Stop loss</span><span><i style="background:#4ade80"></i>Take profit</span></div>`:""}
+    ${L?`<div class="legend"><span><i style="background:#9fb0e6"></i>Entry</span><span><i style="background:#ff5470"></i>Stop loss</span><span><i style="background:#22e08a"></i>Take profit</span></div>`:""}
     ${L?`<div class="grid" style="margin-top:12px">${cells}</div>`:`<p class="empty">${closed?"Pasar tampaknya tutup.":"Belum ada setup yang cukup selaras."} Tidak ada level entry saat ini.<br><small>Kotak konfirmasi M1 akan muncul di sini begitu ada sinyal BUY atau SELL aktif.</small></p>`}
     <div style="margin-top:14px"><div class="row"><span>Tingkat keyakinan${A?" (saat terbit)":""}</span><b>${conf}%</b></div>
     <div class="bar" role="progressbar" aria-valuenow="${conf}" aria-valuemin="0" aria-valuemax="100"><div style="width:${conf}%"></div></div>
@@ -645,7 +733,7 @@ function renderNews(j){
       <td class="${r[1]}"><b>${esc(r[0])}</b>${x.why?`<br><small>${esc(x.why)}${x.move!=null?` · ${x.move>0?"+":""}${fmt(x.move)} poin`:""}</small>`:""}</td></tr>`; }).join("");
   const sline = (name, t) => t && t.total ? `<b>${name}:</b> ${t.resolved ? `<b class="tp">${t.benar} benar</b>, <b class="sl">${t.salah} salah</b> (akurasi ${t.acc}%)` : "belum ada yang selesai dinilai"}${t.netral?`, ${t.netral} netral`:""}${t.berjalan?`, ${t.berjalan} berjalan`:""}. ` : "";
   const logSummary = sline("Sinyal pra-news", BK.PRA) + sline("Sinyal entry (setelah rilis)", BK.ENTRY) + sline("Arah news (terkunci)", BK.BIAS);
-  const logCard = `<section class="card"><h2>Riwayat sinyal news</h2>
+  const logCard = `<section class="card" id="newslog"><h2>Riwayat sinyal news</h2>
     <p class="note">${logSummary || "Belum ada sinyal news yang diterbitkan sejak pencatatan ini aktif."}
       Sinyal berlevel: benar = TP1 tersentuh lebih dulu, salah = SL lebih dulu (sinyal pra-news dinilai sampai 60 menit setelah rilis, sinyal setelah rilis 60 menit sejak terbit). Arah news terkunci: benar bila 30 menit sejak rilis harga searah arah itu (tanpa level).</p>
     ${logRows ? `<table class="hist"><thead><tr><th>Terbit (WIB)</th><th>Berita</th><th>Arah</th><th>Entry</th><th>Hasil</th></tr></thead><tbody>${logRows}</tbody></table>` : ""}</section>`;
@@ -654,7 +742,7 @@ function renderNews(j){
   const anAsp = AN ? AN.aspects.map(a=>`<tr><td>${esc(a.label)}</td><td class="${a.vote==null||a.vote_name==="netral"?"WAIT":esc(a.vote_name)}">${a.vote==null?"–":`${esc(a.vote_name)} (${a.vote>0?"+":""}${fmt(a.vote)})`}</td><td><small>${esc(a.note||"")}</small></td></tr>`).join("") : "";
   const anHl = AN ? AN.headlines.map(h=>`<li>${h.link?`<a href="${esc(h.link)}" target="_blank" rel="noopener noreferrer">${esc(h.title)}</a>`:esc(h.title)} <small>${esc(h.source||"")}${h.ts?` · ${esc(wibShort(new Date(h.ts*1000).toISOString()))}`:""}</small></li>`).join("") : "";
   const FU = AN && AN.fusion;
-  const anCard = AN ? `<section class="card"><h2>Analisis lengkap sebelum sinyal</h2>
+  const anCard = AN ? `<section class="card" id="newsan"><h2>Analisis lengkap sebelum sinyal</h2>
     <ul style="list-style:none;padding:0;margin:6px 0;font-size:14px;line-height:1.7">${anList}</ul>
     <p class="note">Bias gabungan: <b class="${FU.bias}">${FU.bias==="WAIT"?"BELUM ADA":esc(FU.bias)+" "+FU.confidence+"%"}</b> · ${FU.available} aspek terkumpul${FU.score!=null?` · skor ${FU.score>0?"+":""}${fmt(FU.score)}`:""}. ${FU.reasons.map(esc).join(" ")}</p>
     <table class="hist"><thead><tr><th>Aspek</th><th>Suara</th><th>Dasar</th></tr></thead><tbody>${anAsp}</tbody></table>
@@ -803,6 +891,22 @@ document.querySelectorAll(".tf").forEach(b=>b.setAttribute("aria-selected", b.da
 $("bp").value = ls("bp_"+cur); $("sp").value = ls("sp_"+cur);
 OFF = loadOff(cur); renderCal();
 cycle(); setInterval(tick, 15000);
+
+// ---- navigasi bawah (v19.47): hanya menggulir ke kartu yang sudah ada, tidak mengubah data ----
+const NAVT = {ana:["#sumcard","#newsan","#calcard"], his:["#histcard","#newslog"], set:["#riskcard","#brokercard","#numcard"]};
+function navMark(k){ document.querySelectorAll(".bnav button").forEach(b=>b.classList.toggle("on", b.dataset.nav===k)); }
+document.querySelectorAll(".bnav button").forEach(b=>b.addEventListener("click",()=>{
+  const k = b.dataset.nav; navMark(k);
+  if(k!=="home") for(const sel of NAVT[k]){
+    const e = document.querySelector(sel);
+    if(e && e.offsetParent!==null){
+      if(k==="set"){ const d = e.querySelector("details"); if(d) d.open = true; }
+      e.scrollIntoView({behavior:"smooth", block:"start"}); return;
+    }
+  }
+  window.scrollTo({top:0, behavior:"smooth"});
+}));
+window.addEventListener("scroll",()=>{ if(window.scrollY<60) navMark("home"); }, {passive:true});
 </script>
 </body>
 </html>

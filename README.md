@@ -1,4 +1,12 @@
-# Sinyal XAUUSD, NASDAQ & BTCUSD (v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+
+## Yang baru di v19.47: tampilan dan ikon GEGER Trading Signal (hanya tampilan)
+
+- **Tampilan baru:** tema gelap biru-ungu bergaya neon, header GEGER, tab instrumen berikon (XAUUSD, NASDAQ, BTCUSD, NEWS), chip timeframe, kartu kaca dengan sudut membulat, grafik berlatar gradien, dan **navigasi bawah** (Beranda, Riwayat, Analitik, Pengaturan). Navigasi bawah hanya menggulir ke kartu yang sudah ada (Riwayat sinyal, Ringkasan teknikal/Indikator, Manajemen risiko/Samakan dengan broker); tidak ada fitur atau data baru.
+- **Ikon:** `icons.py` menyimpan ikon GEGER (180x180 asli dari pengguna untuk layar utama iPhone, 192 px, dan favicon). Rute baru di `app.py`: `/apple-touch-icon.png`, `/icon-192.png`, `/favicon.ico`, `/manifest.webmanifest`. Judul halaman: GEGER Trading Signal.
+- **Tidak diubah sama sekali:** mesin strategi, perhitungan Entry/SL/TP dan lot, konfirmasi M1, NEWS, momentum, koneksi MT5 (EA), `notify.py`, VPS, dan semua endpoint `/api/*`. Yang berubah hanya `index.html` (CSS dan kerangka tampilan; JS data tidak disentuh selain gaya grafik dan ikon judul), `page.py` (hasil build), `app.py` (rute ikon + nomor versi), `icons.py` (baru).
+- **Pasang ikon di iPhone:** buka situs di Safari, Bagikan, Tambah ke Layar Utama. Bila ikon lama masih muncul, hapus ikon lama dari layar utama lalu tambahkan lagi (iOS menyimpan ikon lama).
+- Tes: 326 lolos (nomor versi di dua tes diperbarui ke 19.47).
 
 ## Yang baru di v19.46: strategi Fibonacci dihapus
 
