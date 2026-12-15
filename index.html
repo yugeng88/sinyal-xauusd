@@ -305,10 +305,23 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .bnav .bi{width:auto;height:auto;display:grid;place-items:center}
 .bnav .bi svg{width:23px;height:23px;display:block}
 .bnav button.on{color:var(--on-acc);background:linear-gradient(135deg,var(--ac-a),var(--ac-b));box-shadow:0 0 14px rgba(var(--k80-110-255),.55)}
+
+/* ---- layar per menu bawah (v19.53): memilih menu MENGGANTI isi layar seperti aplikasi CRT; NEWS punya empat layar sendiri ---- */
+body:not(.onnews)[data-view="home"] :is(#sumcard,#indcard,#histcard,#riskcard,#brokercard){display:none!important}
+body:not(.onnews)[data-view="ana"] :is(#main,#histcard,#riskcard,#brokercard){display:none!important}
+body:not(.onnews)[data-view="his"] :is(#main,#sumcard,#indcard,#riskcard,#brokercard){display:none!important}
+body:not(.onnews)[data-view="set"] :is(#main,#sumcard,#indcard,#histcard){display:none!important}
+/* NEWS: Radar (acara + hitung mundur + arah + angka), Kalender, Analisis, Log */
+body.onnews[data-view="home"] #newsview>:not(#nv-evs):not(#nv-main):not(#numcard){display:none!important}
+body.onnews[data-view="his"] #momview, body.onnews[data-view="ana"] #momview, body.onnews[data-view="set"] #momview{display:none!important}
+body.onnews[data-view="his"] #newsview>:not(#calcard):not(#nv-foot){display:none!important}
+body.onnews[data-view="ana"] #newsview>:not(#newsan):not(#nv-impact):not(#nv-react):not(#nv-how){display:none!important}
+body.onnews[data-view="set"] #newsview>:not(#newslog){display:none!important}
+body:not([data-view="home"]) .disc{display:none}
 @media (prefers-reduced-motion:reduce){.bar>div,.tab,.tf,.bnav .bi{transition:none}}
 </style>
 </head>
-<body>
+<body data-view="home">
 <main>
   <header class="brand"><img src="/icon-192.png" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
   <div class="stick">
@@ -374,15 +387,16 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <table class="hist"><thead><tr><th>Terbit (UTC)</th><th>Arah</th><th>Entry</th><th>Hasil</th></tr></thead>
     <tbody id="hist"></tbody></table>
   </section>
+  <p class="note card" id="vempty" hidden style="text-align:center">Belum ada isi untuk bagian ini pada instrumen yang dipilih.</p>
   <div class="status"><span><i class="dot" id="dot"></i><span id="stat">menghubungkan…</span></span><span id="src"></span></div>
   <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.47</span> NEWS · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
 </main>
 
 <nav class="bnav" aria-label="Navigasi"><div>
-  <button type="button" data-nav="home" class="on"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></span>Beranda</button>
-  <button type="button" data-nav="his"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span>Riwayat</button>
-  <button type="button" data-nav="ana"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M10.3 20V5M15.6 20v-9.5M20.5 20v-5"/></svg></span>Analitik</button>
-  <button type="button" data-nav="set"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>Pengaturan</button>
+  <button type="button" data-nav="home" class="on"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></span><span class="bl">Beranda</span></button>
+  <button type="button" data-nav="his"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span><span class="bl">Riwayat</span></button>
+  <button type="button" data-nav="ana"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M10.3 20V5M15.6 20v-9.5M20.5 20v-5"/></svg></span><span class="bl">Analitik</span></button>
+  <button type="button" data-nav="set"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span><span class="bl">Pengaturan</span></button>
 </div></nav>
 
 <script>
@@ -821,7 +835,7 @@ function renderNews(j){
       <div class="bar"><div style="width:${Math.round(pr.done/pr.total*100)}%"></div></div>` : "";
   const mi = f.market_impact || {};
   const miItem = x => `<div class="mini"><div><small>Bias makro</small><b class="${x.macro_bias||"WAIT"}">${esc(x.macro_bias||"WAIT")}</b></div><div><small>Tren H1</small><b>${esc(x.trend_h1||"UNKNOWN")}</b></div><div><small>Hasil NEWS</small><b class="${x.direction||"WAIT"}">${esc(x.direction||"WAIT")}</b></div><div><small>Kejutan</small><b>${esc(x.strength||"–")}</b></div></div><p class="note">${esc(x.reason||"")}</p>`;
-  const impactCard = mi.nasdaq && mi.xauusd ? `<section class="card"><h2>Dampak NEWS lintas instrumen</h2><p class="note">Mesin aturan transparan · bukan prediksi AI</p><h3 style="margin-top:12px">NASDAQ</h3>${miItem(mi.nasdaq)}<h3 style="margin-top:14px">XAUUSD</h3>${miItem(mi.xauusd)}<p class="note" style="margin-top:8px">${esc(mi.disclaimer||"")}</p></section>` : "";
+  const impactCard = mi.nasdaq && mi.xauusd ? `<section class="card" id="nv-impact"><h2>Dampak NEWS lintas instrumen</h2><p class="note">Mesin aturan transparan · bukan prediksi AI</p><h3 style="margin-top:12px">NASDAQ</h3>${miItem(mi.nasdaq)}<h3 style="margin-top:14px">XAUUSD</h3>${miItem(mi.xauusd)}<p class="note" style="margin-top:8px">${esc(mi.disclaimer||"")}</p></section>` : "";
   const inp = f.inputs || {}, sur = f.surprise;
   const man = NW(f.id);
   const nv = k => esc(man[k] != null && man[k] !== "" ? man[k] : (inp[k] || ""));
@@ -858,9 +872,9 @@ function renderNews(j){
     ${AN.notes && AN.notes.length ? `<p class="note">${AN.notes.map(esc).join(" ")}</p>` : ""}
     <p class="note">Bias ini informatif dan dicatat di riwayat untuk diukur akurasinya. Sinyal entry hanya keluar bila minimal 3 aspek terkumpul dan analisis lengkap tidak berlawanan kuat. Bukan saran investasi.</p></section>` : "";
   v.innerHTML = `
-    <div class="evs">${evs}</div>
+    <div class="evs" id="nv-evs">${evs}</div>
     ${calCardHtml(j.calendar)}
-    <section class="card">
+    <section class="card" id="nv-main">
       <div class="top"><div><h1 style="font-size:19px">${esc(f.label)}</h1><div class="sub">${esc(wibFull(f.t0))}<br>${esc(utcTxt(f.t0))}${f.confirmed?"":" · tanggal perkiraan"}</div></div><span class="pill ${f.status}">${STATUS[f.status]}</span></div>
       <div class="cd" id="cd" data-t0="${esc(f.t0)}">${esc(countdownText(f.t0))}</div>
       <div class="sub">XAUUSD ${f.live_price!=null?`<b style="color:var(--text)">${px(f.live_price)}</b>`:"(harga belum tersedia)"}${f.h1_label?` · tren H1: ${esc(f.h1_label)}`:""}${offX?` · disesuaikan ke broker (${sgn(offX.v)})`:""}</div>
@@ -872,9 +886,9 @@ function renderNews(j){
     ${impactCard}
     ${anCard}
     ${logCard}
-    <section class="card"><h2>Riwayat reaksi XAUUSD pada berita ini</h2>${prog}${stats || (prog?"":'<p class="note">Belum ada data riwayat.</p>')}</section>
-    <section class="card">${HOW}</section>
-    <p class="note">Jadwal radar: Federal Reserve (FOMC), BLS (NFP, CPI, PPI), BEA (PCE), Census (Retail Sales). Kalender high-impact: Forex Factory. Tanda ≈ = tanggal perkiraan. Harga: ${esc(j.source||"–")}.
+    <section class="card" id="nv-react"><h2>Riwayat reaksi XAUUSD pada berita ini</h2>${prog}${stats || (prog?"":'<p class="note">Belum ada data riwayat.</p>')}</section>
+    <section class="card" id="nv-how">${HOW}</section>
+    <p class="note" id="nv-foot">Jadwal radar: Federal Reserve (FOMC), BLS (NFP, CPI, PPI), BEA (PCE), Census (Retail Sales). Kalender high-impact: Forex Factory. Tanda ≈ = tanggal perkiraan. Harga: ${esc(j.source||"–")}.
       Sinyal XAUUSD lama tetap dihitung dari tren H1, riwayat reaksi, angka berita, dan reaksi harga. Panel lintas instrumen adalah konteks tambahan NEWS. Itu kecenderungan, bukan prediksi. Rilis berita adalah momen paling berisiko: spread melebar, slippage besar. Uji di akun demo dulu.</p>`;
   v.querySelectorAll(".ev").forEach(b=>b.addEventListener("click",()=>{ newsId = b.dataset.id; loadNews(); }));
   v.querySelectorAll(".cain").forEach(i=>i.addEventListener("keydown",ev=>{
@@ -913,7 +927,9 @@ async function loadNews(force){
 }
 
 function switchView(sym, tf){
+  const wasNews = document.body.classList.contains("onnews");
   document.body.classList.toggle("onnews", sym==="NEWS");
+  if(wasNews !== (sym==="NEWS")) newsNav(true);
   cur = sym; curTF = tf; seq++; last = null; lastConfirm = null; OFF = loadOff(sym); calMsg = ""; renderCal();
   $("bp").value = ls("bp_"+sym); $("sp").value = ls("sp_"+sym); $("brokercard").hidden = true;
   history.replaceState(null,"","#"+sym.toLowerCase()+"-"+tf.toLowerCase());
@@ -999,21 +1015,36 @@ $("bp").value = ls("bp_"+cur); $("sp").value = ls("sp_"+cur);
 OFF = loadOff(cur); renderCal();
 cycle(); setInterval(tick, 15000);
 
-// ---- navigasi bawah (v19.47): hanya menggulir ke kartu yang sudah ada, tidak mengubah data ----
-const NAVT = {ana:["#sumcard","#newsan","#calcard"], his:["#histcard","#newslog"], set:["#riskcard","#brokercard","#numcard"]};
-function navMark(k){ document.querySelectorAll(".bnav button").forEach(b=>b.classList.toggle("on", b.dataset.nav===k)); }
-document.querySelectorAll(".bnav button").forEach(b=>b.addEventListener("click",()=>{
-  const k = b.dataset.nav; navMark(k);
-  if(k!=="home") for(const sel of NAVT[k]){
-    const e = document.querySelector(sel);
-    if(e && e.offsetParent!==null){
-      if(k==="set"){ const d = e.querySelector("details"); if(d) d.open = true; }
-      e.scrollIntoView({behavior:"smooth", block:"start"}); return;
-    }
-  }
-  window.scrollTo({top:0, behavior:"smooth"});
-}));
-window.addEventListener("scroll",()=>{ if(window.scrollY<60) navMark("home"); }, {passive:true});
+// ---- navigasi bawah (v19.53): memilih menu MENGGANTI layar, tidak menggulir; data tidak diubah ----
+// Tab NEWS punya empat layar sendiri: Radar, Kalender, Analisis, Log.
+const NAVN = {
+  normal:{home:["Beranda",null], his:["Riwayat",null], ana:["Analitik",null], set:["Pengaturan",null]},
+  news:{home:["Radar",'<path d="M3 12h4l3-8 4 16 3-8h4"/>'], his:["Kalender",'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'],
+        ana:["Analisis",null], set:["Log",'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1"/><circle cx="4.6" cy="12" r="1"/><circle cx="4.6" cy="17.5" r="1"/>']}
+};
+function newsNav(reset){
+  const m = document.body.classList.contains("onnews") ? NAVN.news : NAVN.normal;
+  document.querySelectorAll(".bnav button").forEach(b=>{
+    const k = b.dataset.nav, svg = b.querySelector("svg");
+    if(svg.dataset.orig==null) svg.dataset.orig = svg.innerHTML;
+    b.querySelector(".bl").textContent = m[k][0];
+    svg.innerHTML = m[k][1] || svg.dataset.orig;
+  });
+  if(reset) showView("home");
+}
+function showView(k){
+  document.body.dataset.view = k;
+  document.querySelectorAll(".bnav button").forEach(b=>b.classList.toggle("on", b.dataset.nav===k));
+  if(k==="set" && !document.body.classList.contains("onnews")) document.querySelectorAll("#riskcard details,#brokercard details").forEach(d=>{ d.open = true; });
+  window.scrollTo(0,0); updEmpty();
+}
+function updEmpty(){
+  const vis = [...document.querySelectorAll("main > .card, main > section > .card")].some(e=>e.id!=="vempty" && e.id!=="err" && !e.hidden && e.offsetParent!==null);
+  $("vempty").hidden = document.body.dataset.view==="home" || vis;
+}
+document.querySelectorAll(".bnav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.nav)));
+setInterval(updEmpty, 800);
+newsNav(false);
 </script>
 </body>
 </html>

@@ -1,4 +1,12 @@
-# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.51 NAV BAWAH GAYA CRT + PITA ATAS; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.53 NEWS PUNYA LAYAR SENDIRI; v19.52 LAYAR BERGANTI SEPERTI CRT; v19.51 NAV BAWAH GAYA CRT + PITA ATAS; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+
+## Yang baru di v19.53: tab NEWS punya empat layar sendiri (hanya tampilan/penataan)
+- Menu bawah di tab NEWS berubah: Radar (pilihan acara, hitung mundur, arah news, sinyal, momentum, kolom angka Actual), Kalender (kalender high-impact + catatan sumber), Analisis (analisis lengkap, dampak lintas instrumen, riwayat reaksi, cara membaca angka), Log (riwayat sinyal news).
+- Pindah ke/dari NEWS mengembalikan layar ke Beranda/Radar. Mesin, data, notifikasi, berita, cron tidak berubah.
+
+## Yang baru di v19.52: menu bawah MENGGANTI layar seperti aplikasi CRT (bukan menggulir); hanya tampilan/navigasi
+- Beranda: sinyal, grafik, level, momentum. Riwayat: riwayat sinyal (dan log news). Analitik: ringkasan teknikal, indikator (dan analisis/kalender news). Pengaturan: manajemen risiko, samakan broker, angka berita.
+- Pilihan instrumen dan timeframe tetap di atas dan berlaku untuk semua layar. Mesin, data, notifikasi, berita, cron tidak berubah.
 
 ## Yang baru di v19.51: navigasi bawah gaya CRT dan pita atas diperbaiki (hanya tampilan; tema tetap Emas Klasik/krem-emas otomatis)
 - Nav bawah: wadah melengkung opak (isi halaman tidak tembus), tombol aktif terisi penuh seperti aplikasi CRT.
