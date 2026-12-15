@@ -33,7 +33,7 @@ import icons
 import page
 import signals
 
-VERSION = "19.47"
+VERSION = "19.48"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -1330,7 +1330,7 @@ def _asset(body, mimetype):
 @app.get("/apple-touch-icon.png")
 @app.get("/apple-touch-icon-precomposed.png")
 def apple_touch_icon():
-    """Ikon layar utama iPhone (180x180) — tampilan GEGER v19.47."""
+    """Ikon layar utama iPhone (180x180) — tampilan GEGER v19.48."""
     return _asset(icons.APPLE, "image/png")
 
 

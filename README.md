@@ -1,4 +1,11 @@
-# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.48 TEMA CRT; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+
+## Yang baru di v19.48: tema mengikuti tampilan CRT Sniper (hanya tampilan)
+
+- **Tema:** latar navy pekat, kartu solid sudut besar, tab instrumen berborder berwarna (emas untuk XAUUSD), chip timeframe ungu, badge BUY/SELL, kotak status dengan garis hijau/merah di kiri, dan **navigasi bawah melayang** (Beranda, Sinyal, Riwayat, Menu). Navigasi hanya menggulir ke kartu yang sudah ada.
+- **Header:** pill status (MT5 live bila harga langsung dari MT5; Data aktif; Data basi; Terputus) dan baris sumber + jam pembaruan WIB. Isinya dari data yang sudah ada (`source`, `updated_at`, `broker_native`), tidak ada data baru.
+- **Di bawah harga:** selisih dibanding candle sebelumnya, dihitung dari dua titik terakhir data grafik yang sudah ada. Warna grafik mengikuti tren (hijau naik, merah turun).
+- **Tidak diubah:** mesin strategi, Entry/SL/TP, lot, konfirmasi M1, NEWS, momentum, MT5 (EA), `notify.py`, VPS, dan semua `/api/*`. File berubah: `index.html`, `page.py` (hasil build), nomor versi di `app.py` dan dua tes, `README.md`.
 
 ## Yang baru di v19.47: tampilan dan ikon GEGER Trading Signal (hanya tampilan)
 

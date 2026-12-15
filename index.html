@@ -117,7 +117,6 @@ h3{font-size:14px}
 .hist{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
 .hist td,.hist th{padding:7px 4px;border-bottom:1px solid rgba(60,90,200,.22);text-align:left}
 .hist th{color:var(--mute);font-weight:600}
-.hist td.BUY,.hist td.SELL{font-weight:700}
 .note-box{margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--wait);border:1px solid rgba(251,191,36,.45);
   background:linear-gradient(135deg,rgba(120,80,10,.40),rgba(60,40,8,.36));border-radius:14px;padding:10px 12px}
 .brow{display:flex;gap:8px;margin:8px 0}
@@ -171,9 +170,9 @@ body.onnews .tfs, body.onnews #main, body.onnews #sumcard, body.onnews #indcard,
 .fac{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px;line-height:1.5}
 .fac li{padding:5px 0;border-top:1px solid rgba(60,90,200,.25);color:#cfd8f5}.fac li:first-child{border-top:0}
 .fac b{font-variant-numeric:tabular-nums}
-details.fold>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:flex-start;align-items:center;gap:6px;color:#dbe3ff}
+details.fold>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#dbe3ff}
 details.fold>summary::-webkit-details-marker{display:none}
-details.fold>summary::after{content:"+";color:var(--accent);font-size:20px;line-height:1;margin-left:auto}
+details.fold>summary::after{content:"+";color:var(--accent);font-size:20px;line-height:1}
 details.fold[open]>summary::after{content:"\2212"}
 details.fold[open]>summary{margin-bottom:10px}
 section.card.foldcard{padding:12px 16px}
@@ -198,11 +197,89 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .bnav button.on{color:#fff}
 .bnav button.on .bi{background:linear-gradient(135deg,#2563ff,#7a5cff);box-shadow:0 0 18px rgba(80,110,255,.70)}
 @media (prefers-reduced-motion:reduce){.bar>div,.tab,.tf,.bnav .bi{transition:none}}
+
+/* ===== Tema v19.48: mengikuti tampilan CRT Sniper (warna diukur dari screenshot) ===== */
+:root{--bg:#070c1c;--panel:#121834;--panel2:#1a203e;--line:#293060;--text:#eef0ff;--mute:#8b93b8;
+  --buy:#1ec98d;--sell:#ff4d68;--wait:#f5b942;--accent:#7759fe;--accent2:#9a82ff;--glow:none}
+body{background:#070c1c;background-image:radial-gradient(560px 280px at 50% -60px,rgba(70,82,210,.30),transparent 75%);
+  background-attachment:scroll;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+body::before{background:rgba(7,12,28,.96)}
+/* header */
+.brand{gap:14px;padding:4px 2px 0}
+.brand img{width:56px;height:56px;border-radius:16px;box-shadow:none;border:1px solid var(--line)}
+.brand .bt b{font-size:30px;font-weight:800;letter-spacing:.6px;background:none;color:var(--text);-webkit-text-fill-color:var(--text)}
+.brand .bt span{font-size:10.5px;letter-spacing:2.6px;margin-top:3px}
+.lpill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;
+  background:#131a3b;border:1.5px solid var(--line);font:600 15px var(--font);color:var(--text);white-space:nowrap}
+.lpill i{width:11px;height:11px;border-radius:50%;background:var(--buy);box-shadow:0 0 8px var(--buy)}
+.lpill.stale i{background:var(--wait);box-shadow:0 0 8px var(--wait)}
+.lpill.err i{background:var(--sell);box-shadow:0 0 8px var(--sell)}
+.hsub{margin-top:-6px;padding:0 2px;color:var(--mute);font-size:13.5px;line-height:1.45}
+/* tab instrumen & timeframe */
+.stick{gap:12px;padding:8px 16px 10px;background:rgba(7,12,28,.96);border-bottom:0}
+.tabs{gap:10px}
+.tab{border-radius:22px;padding:14px 2px 12px;gap:8px;background:#131a3b;border:1.5px solid var(--line);font-size:12px;color:var(--mute);--tc:#7759fe;--tg:rgba(119,89,254,.38)}
+#tab-XAUUSD{--tc:#f5b942;--tg:rgba(245,185,66,.38)} #tab-NASDAQ{--tc:#4aa3ff;--tg:rgba(74,163,255,.38)}
+#tab-BTCUSD{--tc:#ff9f3d;--tg:rgba(255,159,61,.38)} #tab-NEWS{--tc:#a78bfa;--tg:rgba(167,139,250,.38)}
+.tab .ti{width:27px;height:27px;opacity:1}
+.tab[aria-selected="true"]{color:#fff;background:#131a3b;border-color:var(--tc);box-shadow:0 0 22px var(--tg)}
+.tfs{gap:10px}
+.tf{border-radius:18px;padding:12px 0;background:#101632;border:1.5px solid var(--line);font-size:15px}
+.tf[aria-selected="true"]{color:#fff;border-color:transparent;background:linear-gradient(135deg,#6a4ff0,#7f63ff);box-shadow:0 0 22px rgba(119,89,254,.55)}
+/* kartu */
+.card{background:#121834;border:1.5px solid var(--line);border-radius:28px;padding:18px;box-shadow:none}
+#main{border-color:var(--line);box-shadow:none}
+h2{font-size:18px;font-weight:800;margin-bottom:12px} h2::before{display:none}
+.top{align-items:center}
+.ttl{gap:0;flex:1 1 0;min-width:0}
+h1{font-size:22px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tfpill{display:inline-block;margin-left:0;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;
+  background:#1a203e;border:1.5px solid var(--line);color:var(--text);vertical-align:middle;letter-spacing:.3px}
+.sub{font-size:13.5px}
+.badge{border-radius:16px;padding:8px 16px;font-size:16px;border-width:2px;letter-spacing:1px}
+.badge.BUY{background:rgba(30,201,141,.14);box-shadow:none}
+.badge.SELL{background:rgba(255,77,104,.14);box-shadow:none}
+.badge.WAIT{background:rgba(245,185,66,.12);box-shadow:none}
+.price{font-size:50px;margin-top:14px;letter-spacing:-1px}
+.chg{font-size:18px;font-weight:700;margin-top:6px}
+.chg span{font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}
+.chart{background:none;border:0;padding:0;margin-top:12px}
+.legend{font-size:12.5px}
+.cell,.ind div,.bgrid div,.mini div{background:#1a203e;border:1.5px solid var(--line);border-radius:20px}
+.cell{padding:14px 16px}
+.cell:has(b.tp){border-color:rgba(30,201,141,.45)} .cell:has(b.sl){border-color:rgba(255,77,104,.5)}
+.bar{background:#1a203e}
+.bar>div{background:linear-gradient(90deg,#6a4ff0,#9a82ff);box-shadow:none}
+.status-box{border:1.5px solid var(--line);border-left-width:6px;background:#121834;border-radius:22px;padding:14px 16px;font-size:14px;color:var(--text)}
+.status-box[data-dir="BUY"]{border-left-color:var(--buy)} .status-box[data-dir="SELL"]{border-left-color:var(--sell)}
+.status-box>b:first-child{font-size:19px;display:block;margin-bottom:4px}
+.status-box[data-dir="BUY"]>b:first-child{color:var(--buy)} .status-box[data-dir="SELL"]>b:first-child{color:var(--sell)}
+.note-box,.guard{border-radius:20px}
+.confirm{border-radius:22px;padding:14px 16px;border-width:1.5px}
+.calbox,.sigbox,.sur{border-radius:20px;border-width:1.5px}
+.hist td,.hist th{border-bottom:1px solid #222a52}
+.brow input,.nin input,.cain{background:#0c1228;border-width:1.5px;border-radius:16px}
+.brow button,.nbtn{background:linear-gradient(135deg,#6a4ff0,#7f63ff);box-shadow:none;border-radius:16px}
+#bclear{background:#1a203e;color:var(--mute);border:1.5px solid var(--line)}
+.ev{border-radius:16px;background:#101632;border-width:1.5px}
+.ev.sel{background:linear-gradient(135deg,#6a4ff0,#7f63ff);border-color:transparent;box-shadow:0 0 18px rgba(119,89,254,.45)}
+.error{border-radius:22px}
+/* navigasi bawah melayang */
+.bnav{left:12px;right:12px;max-width:436px;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  padding:8px;background:#131a37;border:1.5px solid #2a3263;border-radius:34px;box-shadow:0 12px 32px rgba(0,0,0,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.bnav>div{max-width:none;gap:6px}
+.bnav button{border-radius:26px;padding:11px 0 9px;gap:5px;font-size:13px;font-weight:500;color:#8b93b8}
+.bnav .bi{width:auto;height:auto;background:none;box-shadow:none;border-radius:0}
+.bnav .bi svg{width:25px;height:25px}
+.bnav button.on{color:#fff;background:linear-gradient(135deg,#6a4ff0,#7f63ff);box-shadow:0 0 22px rgba(119,89,254,.50)}
+.bnav button.on .bi{background:none;box-shadow:none}
 </style>
 </head>
 <body>
 <main>
-  <header class="brand"><img src="/icon-192.png" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
+  <header class="brand"><img src="/icon-192.png" alt="" width="56" height="56"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div><span class="lpill" id="lpill" hidden><i></i><span id="lptxt"></span></span></header>
+  <div class="hsub" id="hsub"></div>
   <div class="stick">
   <div class="tabs" role="tablist" aria-label="Pilih instrumen">
     <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD"><span class="ti" aria-hidden="true"></span><span>XAUUSD</span></button>
@@ -267,14 +344,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <tbody id="hist"></tbody></table>
   </section>
   <div class="status"><span><i class="dot" id="dot"></i><span id="stat">menghubungkan…</span></span><span id="src"></span></div>
-  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.47</span> NEWS · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
+  <p class="disc">Bukan saran investasi. Trading berisiko. Level dihitung dari ATR dan indikator, bukan prediksi harga.<br>Versi <span id="appver">19.48</span> NEWS · dual-instrument: 7 setup / 3 keluarga strategi + filter VWAP/ADX/ATR + konfirmasi M1 wajib + proteksi entry terlambat + risiko terpisah + sinyal news BUY/SELL · data langsung dari MT5 (EA) + notifikasi</p>
 </main>
 
 <nav class="bnav" aria-label="Navigasi"><div>
-  <button type="button" data-nav="home" class="on"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></span>Beranda</button>
-  <button type="button" data-nav="his"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span>Riwayat</button>
-  <button type="button" data-nav="ana"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M10.3 20V5M15.6 20v-9.5M20.5 20v-5"/></svg></span>Analitik</button>
-  <button type="button" data-nav="set"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>Pengaturan</button>
+  <button type="button" data-nav="home" class="on"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.5h4V20"/></svg></span>Beranda</button>
+  <button type="button" data-nav="ana"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M10.3 20V5M15.6 20v-9.5M20.5 20v-5"/></svg></span>Sinyal</button>
+  <button type="button" data-nav="his"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span>Riwayat</button>
+  <button type="button" data-nav="set"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>Menu</button>
 </div></nav>
 
 <script>
@@ -318,13 +395,14 @@ function chartSVG(sig){
   let lo=Math.min(...vals), hi=Math.max(...vals), pad=(hi-lo)*.06||1; lo-=pad; hi+=pad;
   const x=i=>pl+i*(W-pl-pr)/(pts.length-1), y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
   const path = pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p.c).toFixed(1)).join("");
+  const lc = pts[pts.length-1].c >= pts[0].c ? "#1ec98d" : "#ff4d68";
   const area = path + "L" + x(pts.length-1).toFixed(1) + " " + (H-pb) + "L" + x(0).toFixed(1) + " " + (H-pb) + "Z";
-  let g = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8cff" stop-opacity=".38"/><stop offset="1" stop-color="#4f8cff" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#cg)"/><path d="${path}" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  let g = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lc}" stop-opacity=".38"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#cg)"/><path d="${path}" fill="none" stroke="${lc}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   const line=(v,c,l,dash)=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1" ${dash?'stroke-dasharray="4 3"':''}/>
     <text x="${W-pr+4}" y="${y(v)+3.5}" fill="${c}" font-size="10">${l}</text>`;
   if(L){
-    g += line(L.entry,"#9fb0e6","Entry",true) + line(L.stop_loss,"#ff5470","SL",true);
-    L.tp.forEach((v,i)=>{ g += line(v,"#22e08a","TP"+(i+1),true); });
+    g += line(L.entry,"#9fb0e6","Entry",true) + line(L.stop_loss,"#ff4d68","SL",true);
+    L.tp.forEach((v,i)=>{ g += line(v,"#1ec98d","TP"+(i+1),true); });
   }
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik harga penutupan H1, 48 candle terakhir">${g}</svg>`;
 }
@@ -369,7 +447,7 @@ function render(s){
   if(A){
     const mv = A.move_points, R = A.levels.risk_points;
     const tpTxt = A.tp_hit>0 ? "TP"+A.tp_hit+" sudah tercapai" : "belum ada TP tercapai";
-    status = `<div class="status-box"><b>Sinyal ${A.direction} aktif</b>, terbit ${ageText(A.age_hours)} lalu. Level dikunci saat terbit. Masuk hanya setelah M1 menyatakan ENTRY SIAP.<br>
+    status = `<div class="status-box" data-dir="${A.direction}"><b>${A.direction==="BUY"?"▲":"▼"} Sinyal ${A.direction} aktif</b>Terbit ${ageText(A.age_hours)} lalu. Level dikunci saat terbit. Masuk hanya setelah M1 menyatakan ENTRY SIAP.<br>
       Harga sekarang ${fp(live)} (${mv>0?"+":""}${fmt(mv)} poin dari entry) · ${tpTxt}.<br>
       Berlaku sampai SL, TP3, atau sekitar ${leftText(Math.max(0,A.expires_in_hours))} lagi.
       ${sig.direction!==A.direction && !closed ? `<br><span class="mute">Indikator saat ini: ${sig.direction==="WAIT"?"TUNGGU":sig.direction} (skor ${sig.score>0?"+":""}${sig.score}). Sinyal tetap berlaku sampai berakhir.</span>`:""}
@@ -383,16 +461,19 @@ function render(s){
     <div class="cell"><small>Take profit 2 · RR 1:${L.rr[1]}</small><b class="tp">${fp(L.tp[1])}</b></div>
     <div class="cell"><small>Take profit 3 · RR 1:${L.rr[2]}</small><b class="tp">${fp(L.tp[2])}</b></div>
     <div class="cell"><small>Jarak risiko</small><b>${fmt(L.risk_points)}</b></div>` : "";
+  const pc = sig.chart || []; let chg = "";
+  if(pc.length > 1){ const d1 = pc[pc.length-1].c - pc[pc.length-2].c, p1 = d1 / pc[pc.length-2].c * 100, sg = d1 >= 0 ? "+" : "";
+    chg = `<div class="chg ${d1>=0?"BUY":"SELL"}">${d1>=0?"▲":"▼"} ${sg}${fmt(d1)} (${sg}${fmt(p1)}%)<span>vs candle sebelumnya</span></div>`; }
   $("main").innerHTML = `
-    <div class="top"><div class="ttl"><span class="sico" style="color:${(ICONS[sig.symbol]||{}).c||"#8cc2ff"}">${(ICONS[sig.symbol]||{}).s||""}</span><div><h1>${esc(sig.label || sig.symbol)}</h1><div class="sub">${esc(sig.timeframe)} · candle tertutup ${esc(sig.candle_time.slice(0,16).replace("T"," "))} UTC</div></div></div>
+    <div class="top"><div class="ttl"><div><h1>${esc(sig.label || sig.symbol)}<span class="tfpill">${esc(sig.timeframe)}</span></h1><div class="sub">candle tertutup ${esc(sig.candle_time.slice(0,16).replace("T"," "))} UTC</div></div></div>
     <span class="badge ${badgeCls}">${badgeTxt}</span></div>
-    <div class="price">${fp(live)}</div>
+    <div class="price">${fp(live)}</div>${chg}
     ${sig.broker_native?`<div class="offchip" style="color:var(--buy)">Harga langsung dari MT5 kamu (${esc(sig.broker_symbol||"")}) · tidak perlu disamakan</div>`
       :(OFF?`<div class="offchip">Harga disesuaikan ke broker/TradingView (${OFF.v>0?"+":""}${fmt(OFF.v)} dari data aplikasi)</div>`:"")}
     ${status}
     ${sig.note?`<div class="note-box">${esc(sig.note)}</div>`:""}
     <div class="chart">${chartSVG(sig)}</div>
-    ${L?`<div class="legend"><span><i style="background:#9fb0e6"></i>Entry</span><span><i style="background:#ff5470"></i>Stop loss</span><span><i style="background:#22e08a"></i>Take profit</span></div>`:""}
+    ${L?`<div class="legend"><span><i style="background:#9fb0e6"></i>Entry</span><span><i style="background:#ff4d68"></i>Stop loss</span><span><i style="background:#1ec98d"></i>Take profit</span></div>`:""}
     ${L?`<div class="grid" style="margin-top:12px">${cells}</div>`:`<p class="empty">${closed?"Pasar tampaknya tutup.":"Belum ada setup yang cukup selaras."} Tidak ada level entry saat ini.<br><small>Kotak konfirmasi M1 akan muncul di sini begitu ada sinyal BUY atau SELL aktif.</small></p>`}
     <div style="margin-top:14px"><div class="row"><span>Tingkat keyakinan${A?" (saat terbit)":""}</span><b>${conf}%</b></div>
     <div class="bar" role="progressbar" aria-valuenow="${conf}" aria-valuemin="0" aria-valuemax="100"><div style="width:${conf}%"></div></div>
@@ -820,11 +901,20 @@ function switchView(sym, tf){
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.sym, curTF)));
 document.querySelectorAll(".tf").forEach(b=>b.addEventListener("click",()=>switchView(cur, b.dataset.tf)));
 
+function hdrInfo(state){
+  const sg = last && last.signal, pill = $("lpill");
+  if(!sg){ pill.hidden = true; return; }
+  pill.hidden = false; pill.className = "lpill" + (state ? " " + state : "");
+  $("lptxt").textContent = state==="err" ? "Terputus" : state==="stale" ? "Data basi" : (sg.broker_native ? "MT5 live" : "Data aktif");
+  const t = last.updated_at ? new Date(last.updated_at).toLocaleTimeString("id-ID",{...WIB,hour:"2-digit",minute:"2-digit",hour12:false}).replace(".",":") + " WIB" : "";
+  $("hsub").textContent = [sg.source, t ? "diperbarui " + t : ""].filter(Boolean).join(" · ");
+}
 function tick(){
   if(!last) return;
   const dot=$("dot"), age = last.updated_at ? Math.round((new Date(last.now) - new Date(last.updated_at))/60000 + (Date.now()-lastFetch)/60000) : null;
   const every = Math.max(1, Math.round((last.update_seconds||900)/60)), stale = age!=null && age > every*3 + 2;
   dot.className = "dot" + (last.error ? " err" : stale ? " stale" : "");
+  hdrInfo(last.error ? "err" : stale ? "stale" : "");
   $("stat").textContent = age==null ? "menunggu data pertama" :
     `diperbarui ${age<1?"baru saja":age+" menit lalu"} · otomatis tiap ${every} menit` + (stale?" · data mungkin basi":"")
     + (last.notify && last.notify.channels.length ? " · notifikasi " + last.notify.channels.join("+") + (last.notify.last_cron ? (()=>{ const m = Math.round((Date.now()-new Date(last.notify.last_cron))/60000); return m>10 ? ` (penjadwal terakhir ${m} menit lalu, cek cron-job.org)` : " aktif"; })() : " (belum ada penjadwal)") : "");
