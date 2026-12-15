@@ -1330,7 +1330,7 @@ def _asset(body, mimetype):
 @app.get("/apple-touch-icon.png")
 @app.get("/apple-touch-icon-precomposed.png")
 def apple_touch_icon():
-    """Ikon layar utama iPhone (180x180) — tampilan GEGER v19.48."""
+    """Ikon layar utama iPhone (180x180) — tampilan GEGER v19.47."""
     return _asset(icons.APPLE, "image/png")
 
 
