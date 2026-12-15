@@ -2221,8 +2221,8 @@ MANIFEST = {
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait",
-    "background_color": "#0b0906",
-    "theme_color": "#0b0906",
+    "background_color": "#070b1a",
+    "theme_color": "#070b1a",
     "icons": [
         {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"},
         {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
