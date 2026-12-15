@@ -1,9 +1,9 @@
-# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.49 TAMPILAN GAYA CRT; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.51 NAV BAWAH GAYA CRT + PITA ATAS; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
 
-## Yang baru di v19.49: tampilan gaya aplikasi CRT + pita atas diperbaiki (hanya tampilan)
-- Palet navy-ungu seperti CRT Sniper (gelap bawaan, terang lavender-putih), tetap otomatis mengikuti tema sistem. Tab pair aktif berbingkai warna pair, kartu lebih datar, header ringkas, navigasi bawah berwadah melengkung.
-- Pita atas (jam/baterai): efek blur dibuang dari pita dan tab menempel; di mode gelap menyatu dengan latar, di mode terang pita navy memudar halus agar jam tetap terbaca.
-- Mesin sinyal, data MT5, notifikasi, berita, cron TIDAK berubah. Pasang: ganti semua file, jalankan python build_page.py bila mengubah index.html (page.py sudah dibangun).
+## Yang baru di v19.51: navigasi bawah gaya CRT dan pita atas diperbaiki (hanya tampilan; tema tetap Emas Klasik/krem-emas otomatis)
+- Nav bawah: wadah melengkung opak (isi halaman tidak tembus), tombol aktif terisi penuh seperti aplikasi CRT.
+- Pita atas: blur dibuang dari pita jam/baterai dan tab menempel; pita memudar halus agar jam tetap terbaca di mode terang.
+- Mesin sinyal, data MT5, notifikasi, berita, cron TIDAK berubah.
 
 ## Yang baru di v19.48: tema otomatis gelap/terang mengikuti sistem (hanya tema)
 
