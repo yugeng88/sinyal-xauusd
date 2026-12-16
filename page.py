@@ -12,9 +12,9 @@ HTML = r'''<!doctype html>
 <meta name="apple-mobile-web-app-title" content="GEGER">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=19.54">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=19.54">
-<link rel="shortcut icon" href="/favicon.ico?v=19.54">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=19.55">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=19.55">
+<link rel="shortcut icon" href="/favicon.ico?v=19.55">
 <title>GEGER Trading Signal</title>
 <style>
 /* ---- palet tema v19.51 (tema sinyal; nav bawah gaya CRT): gelap = Emas Klasik, terang = krem-emas; otomatis mengikuti sistem (prefers-color-scheme) ---- */
@@ -323,7 +323,7 @@ body:not(.onnews)[data-view="set"] :is(#main,#sumcard,#indcard,#histcard,#statca
 body.onnews[data-view="home"] #newsview>:not(#nv-evs):not(#nv-main):not(#numcard){display:none!important}
 body.onnews[data-view="his"] #momview, body.onnews[data-view="ana"] #momview, body.onnews[data-view="set"] #momview{display:none!important}
 body.onnews[data-view="his"] #newsview>:not(#calcard):not(#nv-foot){display:none!important}
-body.onnews[data-view="ana"] #newsview>:not(#newsan):not(#nv-impact):not(#nv-react):not(#nv-how){display:none!important}
+body.onnews[data-view="ana"] #newsview>:not(#newsan):not(#nv-react):not(#nv-how){display:none!important}
 body.onnews[data-view="set"] #newsview>:not(#newslog){display:none!important}
 body:not([data-view="home"]) .disc{display:none}
 @media (prefers-reduced-motion:reduce){.bar>div,.tab,.tf,.bnav .bi{transition:none}}
@@ -331,7 +331,7 @@ body:not([data-view="home"]) .disc{display:none}
 </head>
 <body data-view="home">
 <main>
-  <header class="brand"><img src="/icon-192.png?v=19.54" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
+  <header class="brand"><img src="/icon-192.png?v=19.55" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
   <div class="stick">
   <div class="tabs" role="tablist" aria-label="Pilih instrumen">
     <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD"><span class="ti" aria-hidden="true"></span><span>XAUUSD</span></button>
@@ -913,13 +913,12 @@ function renderNews(j){
       ${fomc}
     </section>
     ${numcard}
-    ${impactCard}
     ${anCard}
     ${logCard}
     <section class="card" id="nv-react"><h2>Riwayat reaksi XAUUSD pada berita ini</h2>${prog}${stats || (prog?"":'<p class="note">Belum ada data riwayat.</p>')}</section>
     <section class="card" id="nv-how">${HOW}</section>
     <p class="note" id="nv-foot">Jadwal radar: Federal Reserve (FOMC), BLS (NFP, CPI, PPI), BEA (PCE), Census (Retail Sales). Kalender high-impact: Forex Factory. Tanda ≈ = tanggal perkiraan. Harga: ${esc(j.source||"–")}.
-      Sinyal XAUUSD lama tetap dihitung dari tren H1, riwayat reaksi, angka berita, dan reaksi harga. Panel lintas instrumen adalah konteks tambahan NEWS. Itu kecenderungan, bukan prediksi. Rilis berita adalah momen paling berisiko: spread melebar, slippage besar. Uji di akun demo dulu.</p>`;
+      Sinyal XAUUSD lama tetap dihitung dari tren H1, riwayat reaksi, angka berita, dan reaksi harga. Itu kecenderungan, bukan prediksi. Rilis berita adalah momen paling berisiko: spread melebar, slippage besar. Uji di akun demo dulu.</p>`;
   v.querySelectorAll(".ev").forEach(b=>b.addEventListener("click",()=>{ newsId = b.dataset.id; loadNews(); }));
   v.querySelectorAll(".cain").forEach(i=>i.addEventListener("keydown",ev=>{
     if(ev.key!=="Enter") return;
