@@ -12,9 +12,9 @@ HTML = r'''<!doctype html>
 <meta name="apple-mobile-web-app-title" content="GEGER">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=19.54">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=19.54">
+<link rel="shortcut icon" href="/favicon.ico?v=19.54">
 <title>GEGER Trading Signal</title>
 <style>
 /* ---- palet tema v19.51 (tema sinyal; nav bawah gaya CRT): gelap = Emas Klasik, terang = krem-emas; otomatis mengikuti sistem (prefers-color-scheme) ---- */
@@ -254,7 +254,7 @@ h3{font-size:14px}
 .calbox{border:1px solid rgba(var(--k60-90-200),.30);border-radius:14px;padding:11px 13px;margin-bottom:12px;background:rgba(var(--k8-14-38),.7)}
 .calbox h3{font-size:14px;margin:0 0 4px}.calbox .brow{margin:8px 0}
 .offchip{font-size:12px;color:var(--wait);margin-top:4px}
-body.onnews .tfs, body.onnews #main, body.onnews #sumcard, body.onnews #indcard, body.onnews #histcard, body.onnews #brokercard, body.onnews #riskcard{display:none !important}
+body.onnews .tfs, body.onnews #main, body.onnews #sumcard, body.onnews #indcard, body.onnews #histcard, body.onnews #statcard, body.onnews #brokercard, body.onnews #riskcard{display:none !important}
 #newsview{display:none} body.onnews #newsview{display:grid;gap:14px}
 #momview{display:none} body.onnews #momview{display:grid;gap:14px}
 .evs{display:flex;flex-wrap:wrap;gap:6px}
@@ -307,11 +307,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .bnav .bi svg{width:23px;height:23px;display:block}
 .bnav button.on{color:var(--on-acc);background:linear-gradient(135deg,var(--ac-a),var(--ac-b));box-shadow:0 0 14px rgba(var(--k80-110-255),.55)}
 
+.stg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.stg div{border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(var(--k13-22-51),.6)}
+.stg small{display:block;color:var(--mute);font-size:12px}.stg b{font-size:22px;color:var(--text)}
+.imp{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--sell)}.imp.medium{background:var(--wait)}
+.calf{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.calf button{background:rgba(var(--k13-22-51),.85);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:700 12.5px var(--font);cursor:pointer}
+.calf button.on{color:var(--on-acc);border-color:transparent;background:linear-gradient(90deg,var(--ac-a),var(--ac-b))}
 /* ---- layar per menu bawah (v19.53): memilih menu MENGGANTI isi layar seperti aplikasi CRT; NEWS punya empat layar sendiri ---- */
-body:not(.onnews)[data-view="home"] :is(#sumcard,#indcard,#histcard,#riskcard,#brokercard){display:none!important}
-body:not(.onnews)[data-view="ana"] :is(#main,#histcard,#riskcard,#brokercard){display:none!important}
+body:not(.onnews)[data-view="home"] :is(#sumcard,#indcard,#histcard,#statcard,#riskcard,#brokercard){display:none!important}
+body:not(.onnews)[data-view="ana"] :is(#main,#histcard,#statcard,#riskcard,#brokercard){display:none!important}
 body:not(.onnews)[data-view="his"] :is(#main,#sumcard,#indcard,#riskcard,#brokercard){display:none!important}
-body:not(.onnews)[data-view="set"] :is(#main,#sumcard,#indcard,#histcard){display:none!important}
+body:not(.onnews)[data-view="set"] :is(#main,#sumcard,#indcard,#histcard,#statcard){display:none!important}
 /* NEWS: Radar (acara + hitung mundur + arah + angka), Kalender, Analisis, Log */
 body.onnews[data-view="home"] #newsview>:not(#nv-evs):not(#nv-main):not(#numcard){display:none!important}
 body.onnews[data-view="his"] #momview, body.onnews[data-view="ana"] #momview, body.onnews[data-view="set"] #momview{display:none!important}
@@ -324,7 +331,7 @@ body:not([data-view="home"]) .disc{display:none}
 </head>
 <body data-view="home">
 <main>
-  <header class="brand"><img src="/icon-192.png" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
+  <header class="brand"><img src="/icon-192.png?v=19.54" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
   <div class="stick">
   <div class="tabs" role="tablist" aria-label="Pilih instrumen">
     <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD"><span class="ti" aria-hidden="true"></span><span>XAUUSD</span></button>
@@ -381,6 +388,11 @@ body:not([data-view="home"]) .disc{display:none}
   <section class="card" id="indcard" hidden>
     <h2>Indikator</h2>
     <div class="ind" id="ind"></div>
+  </section>
+  <section class="card" id="statcard" hidden>
+    <h2>Statistik pada data yang dimuat</h2>
+    <div class="stg" id="stg"></div>
+    <p class="note" id="statn"></p>
   </section>
   <section class="card" id="histcard" hidden>
     <h2>Riwayat sinyal (dihitung ulang dari data candle)</h2>
@@ -773,30 +785,47 @@ const HOW = `<details class="how"><summary>Cara membaca angka berita (seperti di
   <li>Sebelum rilis, Forecast dan Previous terisi otomatis dari Forex Factory bila terbaca. <b>Actual</b> ketik sendiri tepat setelah rilis (feed gratis tidak memuatnya), lalu tekan Hitung.</li></ol></details>`;
 
 const CALACT = () => { try{ return JSON.parse(ls("calact")||"{}") || {}; }catch(e){ return {}; } };
+const CALF = () => { const v = ls("calf"); return v==="high"||v==="medium" ? v : "all"; };
 function calCardHtml(c){
   if(!c) return "";
-  const evs = c.events || [], act = CALACT();
+  const act = CALACT(), flt = CALF(), days = c.days || 8;
+  // berita kalender + jadwal resmi radar (FOMC, NFP, CPI, PPI, PCE, ...) digabung jadi satu daftar 1 bulan
+  const rad = (c.radar||[]).map(r=>({id:r.id, currency:"USD", title:r.label, t0:r.t0, slot:r.t0, status:r.status, minutes:r.minutes,
+    impact:"high", category:"Radar", source:"radar", relevance:"langsung", forecast:null, previous:null, actual:null, reading:{}, radar:true, confirmed:r.confirmed}));
+  const all = (c.events||[]).concat(rad).sort((x,y)=> x.t0<y.t0?-1:x.t0>y.t0?1:0);
+  const nH = all.filter(e=>e.impact==="high").length, nM = all.filter(e=>e.impact==="medium").length;
+  const evs = all.filter(e=> flt==="all" || e.impact===flt);
   const gd = (c.guard||[]).map(g=>`<div class="guard" style="margin-bottom:8px">⚠ ${esc(g.text)}</div>`).join("");
-  const feedWarn = c.feed && !c.feed.ok ? `<p class="note">Kalender Forex Factory belum terbaca (${esc(c.feed.error||"tidak ada respons")}). Yang tampil: radar bawaan dan catatan manual.</p>` : "";
-  if(!evs.length) return `<section class="card" id="calcard"><h2>Kalender high-impact · XAUUSD</h2>${gd}${feedWarn}<p class="note">Tidak ada berita high-impact dalam 8 hari ke depan.</p></section>`;
+  const feedWarn = c.feed && !c.feed.ok ? `<p class="note">Kalender Forex Factory belum terbaca (${esc(c.feed.error||"tidak ada respons")}). Yang tampil: jadwal resmi radar dan catatan manual.</p>` : "";
   const dk = iso => new Date(iso).toLocaleDateString("id-ID",{...WIB,weekday:"long",day:"numeric",month:"short"});
+  const fu = c.feed_until ? new Date(c.feed_until).toLocaleDateString("id-ID",{...WIB,day:"numeric",month:"short"}) : "";
+  const title = `Kalender news · ${c.currencies==="ALL"?"semua mata uang":esc((c.currencies||["USD"]).join("/"))} · ${days} hari`;
+  const chips = `<div class="calf" role="group" aria-label="Filter dampak">${[["all","Semua ("+(nH+nM)+")"],["high","High ("+nH+")"],["medium","Medium ("+nM+")"]].map(([k,l])=>`<button type="button" data-calf="${k}" class="${flt===k?"on":""}">${l}</button>`).join("")}</div>`;
+  if(!evs.length) return `<section class="card" id="calcard"><h2>${title}</h2>${gd}${feedWarn}${chips}<p class="note">Tidak ada berita ${flt==="all"?"high atau medium":flt} dalam ${days} hari ke depan.</p></section>`;
   const today = dk(new Date().toISOString()), tom = dk(new Date(Date.now()+864e5).toISOString());
   let html = "", lastDay = "", lastSlot = "";
   evs.forEach(e=>{
     const d = dk(e.t0);
     if(d !== lastDay){ html += `<div class="calday">${d===today?"Hari ini · ":d===tom?"Besok · ":""}${esc(d)}</div>`; lastDay = d; lastSlot = ""; }
     if(e.slot !== lastSlot){ html += `<div class="calslot"><b>${esc(wibShort(e.slot).split(" ").pop())} WIB</b><span class="pill ${e.status}">${STATUS[e.status]}</span><small data-cd="${esc(e.slot)}">${esc(countdownText(e.slot))}</small></div>`; lastSlot = e.slot; }
+    const imp = `<span class="imp ${e.impact}" title="${e.impact==="high"?"High impact":"Medium impact"}"></span>`;
+    if(e.radar){
+      html += `<div class="calrow"><span class="cur">${esc(e.currency)}</span><div class="cb">${imp}<b>${esc(e.title)}</b>${e.confirmed?"":" ≈"} <small>Radar · jadwal resmi</small>
+      <div><small>Angka, arah, dan sinyal berita ini ada di menu Radar.${e.confirmed?"":" Tanggal masih perkiraan."}</small></div></div></div>`;
+      return;
+    }
     const r = e.reading || {}, typed = act[e.id] || "";
     const canType = e.sign != null && e.forecast && !e.actual;
     const inp = canType ? `<input class="cain" data-id="${esc(e.id)}" value="${esc(typed)}" inputmode="decimal" autocomplete="off" placeholder="Actual" aria-label="Actual ${esc(e.title)}">` : "";
     const lean = r.gold ? `<b class="${r.gold}">Emas: ${r.gold}</b> · ` : "";
-    html += `<div class="calrow"><span class="cur">${esc(e.currency)}</span><div class="cb"><b>${esc(e.title)}</b> <small>${esc(e.category)}${e.impact!=="high"?" · sedang":""}${e.source==="feed"?"":" · "+esc(e.source)}${e.relevance==="langsung"?"":" · dampak tidak langsung"}</small>
+    html += `<div class="calrow"><span class="cur">${esc(e.currency)}</span><div class="cb">${imp}<b>${esc(e.title)}</b> <small>${esc(e.category)}${e.impact!=="high"?" · medium":""}${e.source==="feed"?"":" · "+esc(e.source)}${e.relevance==="langsung"?"":" · dampak tidak langsung"}</small>
       <div><small>Perkiraan ${esc(e.forecast||"–")} · Sebelumnya ${esc(e.previous||"–")} · Actual ${e.actual?`<b style="color:var(--text)">${esc(e.actual)}</b>`:(inp||"–")}</small></div>
       ${r.text?`<div class="rd"><small>${lean}${esc(r.text)}</small></div>`:""}</div></div>`;
   });
-  return `<section class="card" id="calcard"><h2>Kalender high-impact · ${c.currencies==="ALL"?"semua mata uang":esc((c.currencies||["USD"]).join("/"))+" (berdampak ke XAUUSD)"}</h2>${gd}${feedWarn}
-    <p class="note">Dari kalender Forex Factory (pekan ini dan pekan depan), jam WIB. Berita USD yang sama dengan radar di atas (NFP, CPI AS, FOMC, dst.) tidak diulang. Bila Actual belum terbaca otomatis, ketik di kolom Actual (tekan Enter) untuk melihat pembacaan kejutan.</p>${html}
-    <p class="note" style="margin-top:10px">Lapisan ini <b>tidak memberi sinyal Entry/SL/TP</b>: untuk berita-berita ini belum ada riwayat reaksi harga di aplikasi. Isinya: hitung mundur, angka, pembacaan kejutan, notifikasi, dan peringatan "hindari entry baru" di sekitar jam rilis. Arah untuk emas hanya untuk berita USD. Berita mata uang lain tidak ditampilkan karena dampaknya ke emas tidak langsung (tambahkan lewat NEWS_CAL_CURRENCIES).</p></section>`;
+  const cover = fu ? `Data Forex Factory baru tersedia sampai ${esc(fu)} WIB (feed gratis hanya memuat pekan ini dan pekan depan). Setelah tanggal itu hanya jadwal resmi radar (high-impact) yang tampil; berita medium dan high lainnya akan muncul sendiri saat feed memuatnya.` : `Berita dari kalender Forex Factory memuat pekan ini dan pekan depan; setelahnya hanya jadwal resmi radar (high-impact) yang tampil.`;
+  return `<section class="card" id="calcard"><h2>${title}</h2>${gd}${feedWarn}${chips}
+    <p class="note">Titik <span class="imp high"></span> = high, <span class="imp medium"></span> = medium. Jam WIB. ${cover} Bila Actual belum terbaca otomatis, ketik di kolom Actual (tekan Enter) untuk melihat pembacaan kejutan.</p>${html}
+    <p class="note" style="margin-top:10px">Lapisan ini <b>tidak memberi sinyal Entry/SL/TP</b>: untuk berita-berita ini belum ada riwayat reaksi harga di aplikasi. Isinya: hitung mundur, angka, pembacaan kejutan, dan peringatan "hindari entry baru" di sekitar jam rilis. Notifikasi dan peringatan hanya untuk berita high; medium hanya ditampilkan. Arah untuk emas hanya untuk berita USD (tambahkan mata uang lain lewat NEWS_CAL_CURRENCIES).</p></section>`;
 }
 setInterval(()=>{ document.querySelectorAll("[data-cd]").forEach(e=>{ e.textContent = countdownText(e.dataset.cd); }); }, 1000);
 
@@ -899,6 +928,7 @@ function renderNews(j){
     ls("calact", Object.keys(m).length ? JSON.stringify(m) : "");
     i.blur(); loadNews(true);
   }));
+  v.querySelectorAll(".calf button").forEach(b=>b.addEventListener("click",()=>{ ls("calf", b.dataset.calf); renderNews(newsData); }));
   const nb = $("nbtn");
   if(nb) nb.addEventListener("click",()=>{
     ls("nw_"+f.id, JSON.stringify({forecast:$("nf").value.trim(), previous:$("np").value.trim(), actual:$("na").value.trim()}));
@@ -937,7 +967,7 @@ function switchView(sym, tf){
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.sym===sym));
   document.querySelectorAll(".tf").forEach(b=>b.setAttribute("aria-selected", b.dataset.tf===tf));
   $("main").innerHTML = '<div class="empty" id="loading">Mengambil data pasar…</div>';
-  ["sumcard","indcard","histcard"].forEach(i=>$(i).hidden=true);
+  ["sumcard","indcard","histcard","statcard"].forEach(i=>$(i).hidden=true);
   $("err").hidden = true; $("src").textContent = ""; $("stat").textContent = "menghubungkan…";
   if(sym==="NEWS"){ history.replaceState(null,"","#news"); seq++; $("newsview").innerHTML = '<div class="card empty">Mengambil jadwal dan riwayat berita…</div>'; loadNews(); return; }
   load();
@@ -965,6 +995,13 @@ function renderHistory(sig){
   $("histcard").hidden = !rows.length && !(st && st.total);
   $("stats").textContent = !st ? "" : st.total === 0 ? "Belum ada sinyal yang selesai pada data ini." :
     `Dalam data ±${st.days} hari (${st.total} sinyal selesai): ${st.sl_first} kena SL sebelum TP1 (${Math.round(st.sl_first/st.total*100)}%), ${st.tp1plus} mencapai TP1 atau lebih (${st.tp3} sampai TP3), ${st.no_result} tanpa hasil (kedaluwarsa atau berbalik). Setelah SL, sinyal arah sama diblokir ${st.cooldown_bars} candle. Ini hasil data lalu, bukan jaminan ke depan.`;
+  const cs = st && st.calc;
+  $("statcard").hidden = !cs;
+  if(cs){
+    const c1 = (a,v)=>`<div><small>${a}</small><b>${v}</b></div>`, f1 = v=>Number(v).toFixed(1);
+    $("stg").innerHTML = c1("Trade selesai", cs.n) + c1("Win rate (TP3)", cs.win_rate==null?"-":f1(cs.win_rate)+"%") + c1("Profit factor", cs.pf==null?"-":Number(cs.pf).toFixed(2)) + c1("Max drawdown", cs.n?f1(cs.max_dd)+"R":"-");
+    $("statn").textContent = `Dihitung dari ${cs.n} sinyal yang sudah selesai di data yang dimuat (${cs.open?"1 masih jalan, ":""}${cs.other?cs.other+" kedaluwarsa atau berbalik, ":""}tidak dihitung; tahan sampai SL atau TP3, tanpa spread; TP1 tercapai ${cs.tp1_rate==null?"-":f1(cs.tp1_rate)+"%"}). Sampel kecil: bukan bukti untung, hanya gambaran pada data ini.`;
+  }
   $("hist").innerHTML = rows.slice(0,10).map(x=>`<tr><td>${esc(x.time.slice(5,16).replace("T"," "))}</td><td class="${x.direction}">${x.direction}</td><td>${fp(x.entry)}</td><td>${esc(outText(x.outcome,x.tp_hit))}</td></tr>`).join("");
 }
 // ---- NEWS MOMENTUM (v19.31): hanya tampil di tab NEWS. Rencana BUY/SELL LIMIT setelah gerakan mendadak (eksperimental)

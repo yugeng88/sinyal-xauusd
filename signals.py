@@ -541,6 +541,37 @@ def _hits(direction, lv, high, low):
     return high >= lv["stop_loss"], sum(1 for t in lv["tp"] if low <= t)
 
 
+def calc_stats(done, active_now=False):
+    """Statistik R pada data yang dimuat (v19.54), SAMA aturannya dengan aplikasi CRT: tahan sampai SL (-1R) atau TP3 (+R3),
+    tanpa spread. Hanya sinyal yang berakhir di SL atau TP3 dihitung; kedaluwarsa/berbalik/masih jalan tidak. Hanya laporan:
+    tidak mengubah penerbitan sinyal."""
+    n = wins = tp1 = 0
+    gw = gl = cum = peak = dd = 0.0
+    other = 0
+    for r in done:
+        if r["outcome"] not in ("SL", "TP3"):
+            if r["outcome"] != "OPEN":
+                other += 1
+            continue
+        lv = r["levels"]
+        risk = abs(lv["entry"] - lv["stop_loss"])
+        x = -1.0 if r["outcome"] == "SL" else (abs(lv["tp"][2] - lv["entry"]) / risk if risk else 0.0)
+        n += 1
+        if x > 0:
+            wins += 1
+            gw += x
+        else:
+            gl += -x
+        if r["tp_hit"] >= 1 or r["outcome"] == "TP3":
+            tp1 += 1
+        cum += x
+        peak = max(peak, cum)
+        dd = max(dd, peak - cum)
+    return {"n": n, "wins": wins, "losses": n - wins, "win_rate": round(wins / n * 100, 1) if n else None,
+            "tp1_rate": round(tp1 / n * 100, 1) if n else None, "pf": round(gw / gl, 2) if gl > 0 else None,
+            "total_r": round(cum, 2), "max_dd": round(dd, 1), "other": other, "open": 1 if active_now else 0}
+
+
 def track(df, tf="H1", expiry_hours=None, now=None, issue_fn=None, cooldown_bars=None, symbol="XAUUSD"):
     """Kembalikan {"active", "recent", "stats", "expiry_hours"}.
 
@@ -634,6 +665,7 @@ def track(df, tf="H1", expiry_hours=None, now=None, issue_fn=None, cooldown_bars
                       "move_points": round((live - cur["levels"]["entry"]) * sign, 2)}
 
     fin = [r for r in done if r["outcome"] != "OPEN"]
+    calc = calc_stats(done, active_now=cur is not None)
     stats = {
         "total": len(fin),
         "tp1plus": sum(1 for r in fin if r["tp_hit"] >= 1),
@@ -645,6 +677,7 @@ def track(df, tf="H1", expiry_hours=None, now=None, issue_fn=None, cooldown_bars
         "to": closed.iloc[-1]["time"].isoformat() if n else None,
         "days": round((closed.iloc[-1]["time"] - closed.iloc[start]["time"]).total_seconds() / 86400, 1) if n else 0,
         "cooldown_bars": cooldown,
+        "calc": calc,
     }
     recent = [{"time": r["time"].isoformat(), "direction": r["direction"],
                "entry": r["levels"]["entry"], "stop_loss": r["levels"]["stop_loss"],

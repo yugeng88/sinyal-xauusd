@@ -1,4 +1,13 @@
-# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.53 NEWS PUNYA LAYAR SENDIRI; v19.52 LAYAR BERGANTI SEPERTI CRT; v19.51 NAV BAWAH GAYA CRT + PITA ATAS; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.54 KALENDER NEWS 1 BULAN HIGH+MEDIUM + STATISTIK + IKON BARU; v19.53 NEWS PUNYA LAYAR SENDIRI; v19.52 LAYAR BERGANTI SEPERTI CRT; v19.51 NAV BAWAH GAYA CRT + PITA ATAS; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+
+## Yang baru di v19.54 (tambahan): kartu "Statistik pada data yang dimuat" dan ikon baru
+- Menu Riwayat memuat kartu Statistik seperti aplikasi CRT: Trade selesai, Win rate (TP3), Profit factor, Max drawdown (R), dan TP1 tercapai. Aturan hitung sama dengan CRT: tahan sampai SL (-1R) atau TP3 (+R3), tanpa spread; sinyal kedaluwarsa/berbalik/masih jalan tidak dihitung. Hanya laporan dari sinyal yang sudah diterbitkan mesin (signals.calc_stats), tidak mengubah penerbitan sinyal.
+- Ikon GEGER baru (emas-hitam, mahkota): /apple-touch-icon.png, /icon-192.png, /favicon.ico dan manifest. Agar ikon layar utama iPhone berganti: hapus ikon lama lalu Tambah ke Layar Utama lagi.
+
+## Yang baru di v19.54: kalender news 1 bulan, high + medium (layar Kalender di tab NEWS)
+- Daftar kalender kini 31 hari ke depan (env NEWS_CAL_DAYS, 1-62) dan memuat berita high + medium (env NEWS_CAL_IMPACT, bawaan high,medium), digabung dengan jadwal resmi radar (FOMC, NFP, CPI, PPI, PCE, Retail Sales; tanda ≈ bila tanggal perkiraan). Ada filter Semua / High / Medium dan titik warna dampak.
+- Batas jujur: feed gratis Forex Factory hanya memuat pekan ini dan pekan depan (sekitar 2 pekan). Setelah itu hanya jadwal resmi radar yang tampil; layar menyebut tanggal batas data. Tidak ada tanggal karangan.
+- Notifikasi, peringatan "hindari entry", dan percepatan pembacaan feed tetap HANYA untuk berita high; medium hanya ditampilkan. Mesin sinyal, data MT5, cron tidak berubah.
 
 ## Yang baru di v19.53: tab NEWS punya empat layar sendiri (hanya tampilan/penataan)
 - Menu bawah di tab NEWS berubah: Radar (pilihan acara, hitung mundur, arah news, sinyal, momentum, kolom angka Actual), Kalender (kalender high-impact + catatan sumber), Analisis (analisis lengkap, dampak lintas instrumen, riwayat reaksi, cara membaca angka), Log (riwayat sinyal news).

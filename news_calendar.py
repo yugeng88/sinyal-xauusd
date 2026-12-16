@@ -27,7 +27,14 @@ import news
 
 PRE_MIN_DEFAULT = 60                       # menit sebelum rilis untuk peringatan pertama
 LIST_BACK_MIN = 180                        # berita yang sudah rilis tetap tampil selama 3 jam (untuk membaca angka)
-LIST_AHEAD_DAYS = 8
+def _days():
+    try:
+        return max(1, min(62, int(os.getenv("NEWS_CAL_DAYS", "").strip() or 31)))
+    except ValueError:
+        return 31
+
+
+LIST_AHEAD_DAYS = _days()                  # v19.54: daftar kalender 1 bulan ke depan (env NEWS_CAL_DAYS, 1-62)
 
 # Catatan dari kalender pengguna (screenshot 16 Nov 2026, jam WIB 20:30 = 13:30 UTC = 08:30 ET).
 # Dipakai HANYA bila feed tidak punya satu pun berita untuk mata uang dan jam yang sama. Angka = Kons./Sebl. di layar.
@@ -172,8 +179,10 @@ def currencies():
 
 
 def impacts():
-    raw = os.getenv("NEWS_CAL_IMPACT", "").strip().lower() or "high"
-    return {x.strip() for x in raw.split(",") if x.strip()} or {"high"}
+    """Dampak yang DITAMPILKAN di daftar kalender (bawaan high + medium, v19.54). Notifikasi dan peringatan
+    'hindari entry' tetap hanya untuk high."""
+    raw = os.getenv("NEWS_CAL_IMPACT", "").strip().lower() or "high,medium"
+    return {x.strip() for x in raw.split(",") if x.strip()} or {"high", "medium"}
 
 
 def from_rows(rows, allowed=None):
@@ -263,7 +272,7 @@ def _feed_all(now_ts=None):
     """Baris pekan ini (pakai cache news._feed_rows: tidak menambah permintaan) + pekan depan bila ada."""
     rows = news._feed_rows(now_ts=now_ts)
     hot = False
-    for ev in from_rows(rows):
+    for ev in from_rows(rows, allowed={"high"}):            # hanya high yang mempercepat pembacaan feed
         if news.is_hot(ev, now_ts):
             hot = True
             break
@@ -271,6 +280,17 @@ def _feed_all(now_ts=None):
         rows = news._feed_rows(now_ts=now_ts, hot=True)          # sekitar rilis: baca lebih sering agar Actual cepat terbaca
     nxt = next_week_rows(now_ts)
     return (rows or []) + (nxt or []) if (rows or nxt) else None
+
+
+def feed_until(rows):
+    """Waktu berita terakhir yang dimuat feed (ISO UTC) atau None: batas jangkauan data Forex Factory."""
+    last = None
+    for r in rows or []:
+        if isinstance(r, dict):
+            t = _parse_ts(r)
+            if t is not None and (last is None or t > last):
+                last = t
+    return last.replace(microsecond=0).isoformat() if last else None
 
 
 # ------------------------------------------------------------------ penyusunan
@@ -423,7 +443,7 @@ def due_alerts(now, slot_list, pre_min=None):
     ok = notify_currencies()
     out = []
     for s in slot_list:
-        evs = [e for e in s["events"] if ok is None or e["currency"] in ok]
+        evs = [e for e in s["events"] if (ok is None or e["currency"] in ok) and e.get("impact", "high") == "high"]   # medium: hanya tampil, tanpa notifikasi
         if not evs:
             continue
         s = {**s, "events": evs}

@@ -33,7 +33,7 @@ import icons
 import page
 import signals
 
-VERSION = "19.53"
+VERSION = "19.54"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -440,7 +440,17 @@ def calendar_payload(ts, curated=None, actual=None):
         cal, cur = calendar_events(ts, curated, actual)
         st = news.feed_status()
         cc = news_calendar.currencies()
+        now_dt = ts.to_pydatetime() if hasattr(ts, "to_pydatetime") else ts
+        lo, hi = now_dt - timedelta(minutes=news_calendar.LIST_BACK_MIN), now_dt + timedelta(days=news_calendar.LIST_AHEAD_DAYS)
+        radar = [{"id": e["id"], "short": e["short"], "label": e["label"], "t0": e["t0"], "confirmed": e["confirmed"],
+                  "status": e["status"], "minutes": e["minutes"]}
+                 for e in cur if lo <= datetime.fromisoformat(e["t0"]) <= hi]
+        try:
+            fu = news_calendar.feed_until(news_calendar._feed_all())
+        except Exception:  # noqa: BLE001
+            fu = None
         return {"events": cal, "impact": sorted(news_calendar.impacts()), "currencies": "ALL" if cc is None else sorted(cc),
+                "days": news_calendar.LIST_AHEAD_DAYS, "radar": radar, "feed_until": fu,
                 "feed": {"ok": st["ok"], "error": st["error"]},
                 "guard": news_calendar.guard(ts, cal, _curated_for_guard(cur))}
     except Exception as e:  # noqa: BLE001  kalender tambahan tidak boleh merusak halaman
