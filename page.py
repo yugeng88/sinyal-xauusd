@@ -12,9 +12,9 @@ HTML = r'''<!doctype html>
 <meta name="apple-mobile-web-app-title" content="GEGER">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=19.55">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=19.55">
-<link rel="shortcut icon" href="/favicon.ico?v=19.55">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=19.56">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=19.56">
+<link rel="shortcut icon" href="/favicon.ico?v=19.56">
 <title>GEGER Trading Signal</title>
 <style>
 /* ---- palet tema v19.51 (tema sinyal; nav bawah gaya CRT): gelap = Emas Klasik, terang = krem-emas; otomatis mengikuti sistem (prefers-color-scheme) ---- */
@@ -207,7 +207,7 @@ svg{width:100%;height:auto;display:block}
 .cell:has(b.sl){border-color:rgba(var(--k255-84-112),.45)}
 .cell small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
 .cell b{font-size:19px;font-variant-numeric:tabular-nums}
-.tp{color:var(--buy)} .sl{color:var(--sell)}
+.tp{color:var(--buy)} .sl{color:var(--sell)} .rev{color:var(--wait)}
 .bar{height:8px;background:rgba(var(--k40-60-130),.45);border-radius:6px;overflow:hidden;margin:8px 0 6px}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--ac-a),var(--ac-c) 62%,var(--ac-d));border-radius:6px;transition:width .6s;
   box-shadow:0 0 12px rgba(var(--k100-120-255),.6)}
@@ -331,7 +331,7 @@ body:not([data-view="home"]) .disc{display:none}
 </head>
 <body data-view="home">
 <main>
-  <header class="brand"><img src="/icon-192.png?v=19.55" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
+  <header class="brand"><img src="/icon-192.png?v=19.56" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
   <div class="stick">
   <div class="tabs" role="tablist" aria-label="Pilih instrumen">
     <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD"><span class="ti" aria-hidden="true"></span><span>XAUUSD</span></button>
@@ -878,15 +878,15 @@ function renderNews(j){
       ${sur&&sur.text?`<div class="sur">${esc(sur.text)}</div>`:`<p class="note" style="margin-top:8px">Isi Forecast dan Previous (atau Actual) untuk membaca kejutan angka.</p>`}
       <p class="note" style="margin-top:6px">Sumber angka: ${esc(inp.source||"belum ada")}.${inp.feed_error?` Kalender Forex Factory belum terbaca (${esc(inp.feed_error)}); isi manual.`:""}</p></section>` : "";
   const L = j.signal_log, BK = (L && L.by_kind) || {};
-  const RES = {BENAR:["BENAR ✓","tp"], SALAH:["SALAH ✗","sl"], NETRAL:["NETRAL","WAIT"], "TIDAK TERUKUR":["tidak terukur","WAIT"]};
+  const RES = {BENAR:["BENAR ✓","tp"], SALAH:["SALAH ✗","sl"], NETRAL:["NETRAL","WAIT"], BERBALIK:["SEMPAT BENAR, LALU BERBALIK ↩","rev"], "TIDAK TERUKUR":["tidak terukur","WAIT"]};
   const logRows = ((L && L.entries) || []).map(x=>{ const r = x.result ? RES[x.result]||[x.result,"WAIT"] : ["BERJALAN","WAIT"];
     return `<tr><td>${esc(wibShort(x.issued))}</td><td>${esc(x.short)}<br><small>${x.kind==="BIAS"?"arah news (terkunci)":x.kind==="PRA"?"sinyal pra-news":"sinyal entry"}</small></td><td class="${esc(x.direction)}">${esc(x.direction)}</td><td>${px(x.entry)}</td>
       <td class="${r[1]}"><b>${esc(r[0])}</b>${x.why?`<br><small>${esc(x.why)}${x.move!=null?` · ${x.move>0?"+":""}${fmt(x.move)} poin`:""}</small>`:""}</td></tr>`; }).join("");
-  const sline = (name, t) => t && t.total ? `<b>${name}:</b> ${t.resolved ? `<b class="tp">${t.benar} benar</b>, <b class="sl">${t.salah} salah</b> (akurasi ${t.acc}%)` : "belum ada yang selesai dinilai"}${t.netral?`, ${t.netral} netral`:""}${t.berjalan?`, ${t.berjalan} berjalan`:""}. ` : "";
+  const sline = (name, t) => t && t.total ? `<b>${name}:</b> ${t.resolved ? `<b class="tp">${t.benar} benar</b>, <b class="sl">${t.salah} salah</b>${t.berbalik?`, <b class="rev">${t.berbalik} sempat benar lalu berbalik</b>`:""} (akurasi ${t.acc}%)` : "belum ada yang selesai dinilai"}${t.netral?`, ${t.netral} netral`:""}${t.berjalan?`, ${t.berjalan} berjalan`:""}. ` : "";
   const logSummary = sline("Sinyal pra-news", BK.PRA) + sline("Sinyal entry (setelah rilis)", BK.ENTRY) + sline("Arah news (terkunci)", BK.BIAS);
   const logCard = `<section class="card" id="newslog"><h2>Riwayat sinyal news</h2>
     <p class="note">${logSummary || "Belum ada sinyal news yang diterbitkan sejak pencatatan ini aktif."}
-      Sinyal berlevel: benar = TP1 tersentuh lebih dulu, salah = SL lebih dulu (sinyal pra-news dinilai sampai 60 menit setelah rilis, sinyal setelah rilis 60 menit sejak terbit). Arah news terkunci: benar bila 30 menit sejak rilis harga searah arah itu (tanpa level).</p>
+      Sinyal berlevel: benar = TP1 tersentuh lebih dulu, salah = SL lebih dulu (sinyal pra-news dinilai sampai 60 menit setelah rilis, sinyal setelah rilis 60 menit sejak terbit). Arah news terkunci: benar bila 30 menit sejak rilis harga searah arah itu (tanpa level). "Sempat benar, lalu berbalik" = harga sempat bergerak jauh searah sinyal tetapi akhirnya SL kena atau berbalik di menit ke-30; tidak dihitung benar, dan tetap masuk penyebut akurasi.</p>
     ${logRows ? `<table class="hist"><thead><tr><th>Terbit (WIB)</th><th>Berita</th><th>Arah</th><th>Entry</th><th>Hasil</th></tr></thead><tbody>${logRows}</tbody></table>` : ""}</section>`;
   const AN = f.analysis;
   const anList = AN ? AN.checklist.map(c=>`<li>${c.ok?"✅":"▫️"} <b>${esc(c.label)}</b>: ${esc(c.detail)}</li>`).join("") : "";

@@ -1,4 +1,11 @@
-# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.55 TANPA KARTU DAMPAK LINTAS INSTRUMEN; v19.54 KALENDER NEWS 1 BULAN HIGH+MEDIUM + STATISTIK + IKON BARU; v19.53 NEWS PUNYA LAYAR SENDIRI; v19.52 LAYAR BERGANTI SEPERTI CRT; v19.51 NAV BAWAH GAYA CRT + PITA ATAS; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+# GEGER Trading Signal: Sinyal XAUUSD, NASDAQ & BTCUSD (v19.56 PENILAIAN SINYAL NEWS: SEMPAT BENAR LALU BERBALIK; v19.55 TANPA KARTU DAMPAK LINTAS INSTRUMEN; v19.54 KALENDER NEWS 1 BULAN HIGH+MEDIUM + STATISTIK + IKON BARU; v19.53 NEWS PUNYA LAYAR SENDIRI; v19.52 LAYAR BERGANTI SEPERTI CRT; v19.51 NAV BAWAH GAYA CRT + PITA ATAS; v19.48 TEMA OTOMATIS GELAP/TERANG; v19.47 TAMPILAN GEGER; v19.46 TANPA FIBONACCI; v19.45 PAIR BTCUSD; v19.44 ARAH NEWS TERKUNCI + v19.39 NEWS TANPA GERBANG H1 + FILTER H1 + AI HANYA NEWS, dual-instrument)
+
+## Yang baru di v19.56: riwayat sinyal news membedakan "SALAH" dari "sempat benar, lalu berbalik"
+- **Masalah:** arah news terkunci hanya dinilai dari harga tutup menit ke-30 sejak rilis, dan sinyal entry dinilai SALAH begitu SL kena. Bila harga sempat turun jauh (SELL tepat) lalu rebound, riwayat tetap menulis SALAH, sehingga tidak sesuai dengan yang terlihat di chart.
+- **Status baru BERBALIK** (tampil "SEMPAT BENAR, LALU BERBALIK"): harga sempat bergerak searah sinyal, tetapi hasil akhirnya tetap tidak menang. Syarat: arah news terkunci = gerak searah minimal `REVERSAL_MIN` (3 poin) dalam 30 menit; sinyal berlevel = sudah menempuh `REVERSAL_FRAC` (separuh) jarak ke TP1 sebelum SL kena. Konstanta ada di `news_log.py`.
+- **Akurasi tidak dipermanis:** BERBALIK tidak dihitung benar, dan tetap masuk penyebut akurasi (akurasi sama seperti bila dihitung SALAH). Ringkasan menampilkan jumlahnya terpisah. Bila SL dan TP1 satu candle, tetap SALAH. Hanya candle SEBELUM candle SL yang dipakai mengukur gerak searah.
+- Sinyal berlevel yang berstatus BERBALIK tetap dikirim sebagai notifikasi (SL benar-benar kena), dengan judul "BERBALIK". Catatan lama di Redis tetap valid (hanya hasil baru yang memakai status ini).
+- Tidak berubah: mesin sinyal, level Entry/SL/TP, data, jadwal news.
 
 ## Yang baru di v19.55: kartu "Dampak NEWS lintas instrumen" dihapus dari layar Analisis tab NEWS (permintaan pengguna: tidak berguna). Hanya tampilan; mesin, data, notifikasi tidak berubah.
 
@@ -345,7 +352,7 @@ Batasan jujur: judul RSS bukan isi artikel, kamus sentimen kasar, AI bisa keliru
 
 - **Tidak ada prediksi arah sebelum rilis.** Kartu dan notifikasi pra-news hanya memuat zona breakout (rencana bersyarat). Bisa dinyalakan lagi dengan `NEWS_PRE_DIRECTION=on` (tidak disarankan).
 - **Sinyal sesudah rilis lebih ketat:** tanpa angka Actual, arah dari harga saja baru dikeluarkan setelah menit ke-10 dan kekuatan buktinya maksimal 50%; bila angka dan harga bertentangan hasilnya TUNGGU; kekuatan bukti tidak pernah 100% (maksimal 80%).
-- **Riwayat sinyal news** (kartu di tab NEWS, file `news_log.py`): setiap sinyal BUY/SELL news yang diterbitkan dicatat, lalu dinilai dari candle M5. BENAR = TP1 lebih dulu, SALAH = SL lebih dulu (SL dan TP1 satu candle dihitung SALAH), NETRAL = 60 menit tanpa keduanya. Sinyal yang SALAH juga dikirim sebagai notifikasi. Disimpan di Redis bila tersedia.
+- **Riwayat sinyal news** (kartu di tab NEWS, file `news_log.py`): setiap sinyal BUY/SELL news yang diterbitkan dicatat, lalu dinilai dari candle M5. BENAR = TP1 lebih dulu, SALAH = SL lebih dulu (SL dan TP1 satu candle dihitung SALAH), NETRAL = 60 menit tanpa keduanya, BERBALIK (v19.56) = SL kena tetapi harga sempat menempuh separuh jalan ke TP1. Sinyal yang SALAH atau BERBALIK juga dikirim sebagai notifikasi. Disimpan di Redis bila tersedia.
 - **Pembacaan kalender lebih andal:** sekitar jam rilis (3 menit sebelum sampai 45 menit sesudah) kalender dibaca tiap 90 detik agar Actual cepat terbaca; saat server membatasi (429) atau gagal, data terakhir yang berhasil tetap dipakai dan permintaan ditunda.
 
 ## Yang baru di v19.4: kembali ke RSI 14 + Divergence, perapian kecil

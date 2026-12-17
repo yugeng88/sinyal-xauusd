@@ -2333,7 +2333,7 @@ MANIFEST = {
     "background_color": "#0b0906",
     "theme_color": "#0b0906",
     "icons": [
-        {"src": "/apple-touch-icon.png?v=19.55", "sizes": "180x180", "type": "image/png", "purpose": "any"},
-        {"src": "/icon-192.png?v=19.55", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/apple-touch-icon.png?v=19.56", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+        {"src": "/icon-192.png?v=19.56", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     ],
 }

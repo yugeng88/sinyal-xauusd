@@ -402,11 +402,13 @@ def news_post_message(ev, sig, off=0.0):
 def news_result_message(row, off=0.0):
     """Pemberitahuan bahwa sinyal news yang pernah diterbitkan ternyata SALAH."""
     mv = row.get("move")
-    lines = [f"Sinyal {row['direction']} di {fp(row['entry'], off)} dinilai SALAH: {row.get('why') or 'hasil berlawanan'}."]
+    flip = row.get("result") == "BERBALIK"                    # v19.56: sempat searah lalu berbalik
+    verdict = "BERBALIK (sempat searah, lalu SL tersentuh)" if flip else "SALAH"
+    lines = [f"Sinyal {row['direction']} di {fp(row['entry'], off)} dinilai {verdict}: {row.get('why') or 'hasil berlawanan'}."]
     if mv is not None:
         lines.append(f"Gerak akhir {mv:+.2f} poin terhadap arah sinyal.")
     lines.append("Tercatat di tab NEWS (riwayat sinyal). Bukan saran investasi.")
-    return f"Sinyal {row['short']} {row['direction']} SALAH", "\n".join(lines)
+    return f"Sinyal {row['short']} {row['direction']} {'BERBALIK' if flip else 'SALAH'}", "\n".join(lines)
 
 
 EXIT_REASON = {

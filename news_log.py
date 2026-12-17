@@ -3,6 +3,9 @@
 Penilaian transparan dan tidak bisa diubah belakangan:
   BENAR  = TP1 tersentuh lebih dulu dalam 60 menit sejak terbit.
   SALAH  = SL tersentuh lebih dulu (bila SL dan TP1 satu candle: dihitung SALAH, sisi paling hati-hati).
+  BERBALIK = (v19.56) SALAH menurut aturan di atas, tetapi harga SEMPAT bergerak jauh searah sinyal sebelum berbalik
+           (sinyal berlevel: sudah menempuh separuh jalan ke TP1; arah news terkunci: minimal REVERSAL_MIN poin).
+           Tidak dihitung BENAR dan tidak menaikkan akurasi: hanya menjelaskan bahwa arahnya sempat tepat.
   NETRAL = 60 menit berlalu tanpa TP1 maupun SL.
   Sinyal tanpa level SL/TP dinilai dari arah harga 30 menit sesudah terbit (gerak < 0,5 poin = NETRAL).
 Disimpan di Redis (kunci "newslog") bila tersedia; tanpa Redis hanya bertahan di memori instance.
@@ -22,6 +25,8 @@ TTL = 30 * 86400                 # simpan 30 hari
 WINDOW_MIN = 60                  # batas waktu penilaian sinyal berlevel
 QUICK_MIN = 30                   # batas penilaian sinyal tanpa level
 FLAT_MOVE = 0.5                  # gerak kurang dari ini (poin) = netral
+REVERSAL_MIN = 3.0               # arah news terkunci: gerak searah minimal ini (poin) sebelum berbalik = BERBALIK, bukan SALAH
+REVERSAL_FRAC = 0.5              # sinyal berlevel: sudah menempuh sekian bagian jarak ke TP1 sebelum SL = BERBALIK
 GIVE_UP_HOURS = 6                # data candle tidak mencakup sinyal setelah ini -> TIDAK TERUKUR
 _CACHE_S = 45                    # hemat perintah Redis: baca ulang paling cepat tiap 45 detik
 
@@ -86,6 +91,14 @@ def record(ev, sig, now=None):
     return row
 
 
+def _peak(bars, sg, entry):
+    """Gerak searah sinyal paling jauh (poin, >= 0) dari `entry` pada candle `bars` (BUY: high, SELL: low)."""
+    if bars is None or not len(bars) or entry is None:
+        return 0.0
+    ext = float(bars["high"].max()) - entry if sg > 0 else entry - float(bars["low"].min())
+    return round(max(ext, 0.0), 2)
+
+
 def evaluate(row, m5, now):
     """Nilai satu catatan. Kembalikan dict {result, why, move, closed} bila sudah bisa dinilai, selain itu None."""
     now = pd.Timestamp(now)
@@ -109,11 +122,19 @@ def evaluate(row, m5, now):
     last = float(bars["close"].iloc[-1]) if len(bars) else None
     if has_levels:
         sl, tp = float(row["sl"]), float(row["tp1"])
-        for _, b in bars.iterrows():
+        for i, (_, b) in enumerate(bars.iterrows()):
             hit_sl = b["low"] <= sl if sg > 0 else b["high"] >= sl
             hit_tp = b["high"] >= tp if sg > 0 else b["low"] <= tp
             if hit_sl:
-                return done("SALAH", "SL tersentuh" + (" (TP1 di candle yang sama, dihitung salah)" if hit_tp else ""), b["close"])
+                if hit_tp:
+                    return done("SALAH", "SL tersentuh (TP1 di candle yang sama, dihitung salah)", b["close"])
+                pk = _peak(bars.iloc[:i], sg, row["entry"])           # hanya candle SEBELUM candle SL (urutan dalam candle tak diketahui)
+                need = REVERSAL_FRAC * abs(tp - row["entry"])
+                if need > 0 and pk >= need:
+                    out = done("BERBALIK", f"sempat searah +{pk:.2f} poin (lebih dari separuh jalan ke TP1), lalu SL tersentuh", b["close"])
+                    out["peak"] = pk
+                    return out
+                return done("SALAH", "SL tersentuh", b["close"])
             if hit_tp:
                 return done("BENAR", "TP1 tercapai", b["close"])
         if now >= horizon:
@@ -144,9 +165,9 @@ def _evaluate_bias(row, m5, now):
         t = pd.to_datetime(m5["time"], utc=True)
         bars = m5[(t >= rel) & (t + pd.Timedelta(minutes=5) <= min(now, horizon))].sort_values("time")
 
-    def done(result, why, entry=None, mv=None):
+    def done(result, why, entry=None, mv=None, peak=None):
         return {"result": result, "why": why, "move": mv, "closed": now.isoformat(),
-                **({"entry": entry} if entry is not None else {})}
+                **({"entry": entry} if entry is not None else {}), **({"peak": peak} if peak is not None else {})}
 
     if now >= horizon:
         if not len(bars) or pd.Timestamp(bars["time"].iloc[0]) > rel + pd.Timedelta(minutes=5):
@@ -155,8 +176,13 @@ def _evaluate_bias(row, m5, now):
         mv = round(sg * (last - entry), 2)
         if abs(mv) < FLAT_MOVE:
             return done("NETRAL", f"{QUICK_MIN} menit sejak rilis: harga nyaris tidak bergerak", entry, mv)
-        return done("BENAR" if mv > 0 else "SALAH",
-                    f"{QUICK_MIN} menit sejak rilis: harga {'searah' if mv > 0 else 'berlawanan'} dengan bias pra-news", entry, mv)
+        pk = _peak(bars, sg, entry)
+        if mv > 0:
+            return done("BENAR", f"{QUICK_MIN} menit sejak rilis: harga searah dengan bias pra-news", entry, mv, pk)
+        if pk >= REVERSAL_MIN:
+            return done("BERBALIK", f"sempat searah +{pk:.2f} poin setelah rilis, tetapi di menit ke-{QUICK_MIN} harga berbalik "
+                                    "berlawanan dengan bias pra-news", entry, mv, pk)
+        return done("SALAH", f"{QUICK_MIN} menit sejak rilis: harga berlawanan dengan bias pra-news", entry, mv, pk)
     if now >= rel + pd.Timedelta(hours=GIVE_UP_HOURS):
         return done("TIDAK TERUKUR", "data candle saat rilis tidak tersedia")
     return None
@@ -166,8 +192,9 @@ def stats(rows):
     res = [r.get("result") for r in rows]
     benar, salah = res.count("BENAR"), res.count("SALAH")
     netral = res.count("NETRAL")
-    resolved = benar + salah
-    return {"total": len(rows), "benar": benar, "salah": salah, "netral": netral,
+    berbalik = res.count("BERBALIK")
+    resolved = benar + salah + berbalik          # BERBALIK ikut penyebut, tidak ikut pembilang: akurasi tidak dipermanis
+    return {"total": len(rows), "benar": benar, "salah": salah, "berbalik": berbalik, "netral": netral,
             "berjalan": sum(1 for r in res if r is None), "resolved": resolved,
             "acc": round(benar / resolved * 100) if resolved else None}
 
@@ -197,7 +224,7 @@ def refresh(m5, now=None):
 def pending_wrong():
     """Catatan SALAH yang belum diberi tahu lewat notifikasi."""
     return [r for r in _load(force=True)
-            if r.get("result") == "SALAH" and not r.get("notified") and r.get("kind") != "BIAS"]
+            if r.get("result") in ("SALAH", "BERBALIK") and not r.get("notified") and r.get("kind") != "BIAS"]
 
 
 def mark_notified(rid):
