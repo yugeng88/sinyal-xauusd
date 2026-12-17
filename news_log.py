@@ -188,6 +188,26 @@ def _evaluate_bias(row, m5, now):
     return None
 
 
+def _regrade(row, m5, now):
+    """v19.56: nilai ulang SATU catatan SALAH lama dengan aturan baru. Hanya boleh berubah SALAH -> BERBALIK;
+    BENAR/NETRAL/SALAH tidak pernah diubah dari sini. Bila candle tidak tersedia, dicoba lagi pada refresh berikutnya.
+    Kembalikan True bila catatan berubah."""
+    probe = {k: v for k, v in row.items() if k not in ("result", "why", "move", "closed", "peak")}
+    try:
+        out = evaluate(probe, m5, now)
+    except Exception:  # noqa: BLE001
+        return False
+    if not out or out.get("result") == "TIDAK TERUKUR":
+        return False
+    if out["result"] == "BERBALIK":
+        out.pop("closed", None)                    # waktu penilaian asli dipertahankan
+        row.update(out)
+        row["regraded"] = True
+        return True
+    row["regraded"] = True                         # tetap SALAH: jangan dinilai ulang lagi
+    return True
+
+
 def stats(rows):
     res = [r.get("result") for r in rows]
     benar, salah = res.count("BENAR"), res.count("SALAH")
@@ -212,6 +232,9 @@ def refresh(m5, now=None):
                 out = None
             if out:
                 r.update(out)
+                changed = True
+        elif r.get("result") == "SALAH" and not r.get("regraded"):
+            if _regrade(r, m5, now):
                 changed = True
     if changed:
         _save(rows)
