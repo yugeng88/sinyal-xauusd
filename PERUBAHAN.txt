@@ -1,3 +1,12 @@
+PERUBAHAN: sinyal v19.58
+========================
+- Nomor versi aplikasi naik dari 19.56 ke 19.58.
+- SinyalMT5-upstash.mq5 (EA 2.01): simbol bawaan disesuaikan akun Exness cent (XAUUSDc, USTECc, BTCUSDc).
+- Logika sinyal tidak diubah.
+- URL dan token Upstash TIDAK disimpan di file mana pun. Isi di tab Inputs MT5 dan di GitHub Secrets.
+- Saat upload lewat HP, folder .github sering tidak ikut. Buat manual: Add file > Create new file,
+  nama .github/workflows/sinyal-worker.yml, isi dari sinyal-worker.yml.
+
 PERUBAHAN: sinyal v19.56 + Jalur 2 (tanpa server, tanpa Vercel)
 ================================================================
 

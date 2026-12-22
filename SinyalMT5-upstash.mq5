@@ -8,16 +8,16 @@
 //| Ia hanya membaca harga dan mengirimnya lewat internet.            |
 //+------------------------------------------------------------------+
 #property copyright "Aplikasi sinyal pribadi"
-#property version   "2.00"
+#property version   "2.01"
 #property description "Kirim candle broker (M1-H1) ke antrean Upstash tiap menit. Tidak melakukan trading."
 
 input string UpstashUrl   = "";    // Alamat REST Upstash, contoh https://xxxx.upstash.io (tanpa / di akhir)
 input string UpstashToken = "";    // Token REST Upstash yang BISA MENULIS (bukan read-only)
 input string Kunci     = "";       // Kunci: isi dengan CRON_SECRET (sama dengan di GitHub Secrets)
 input string NamaAntrean = "sinyal:mt5q"; // Harus sama dengan QUEUE_KEY di worker (biarkan bawaan)
-input string SimbolXAU = "XAUUSD"; // Nama simbol emas di Market Watch (kosongkan bila tidak dipakai)
-input string SimbolNAS = "NAS100"; // Nama simbol NAS100 di Market Watch (kosongkan bila tidak dipakai)
-input string SimbolBTC = "BTCUSD"; // Nama simbol Bitcoin di Market Watch (kosongkan bila tidak dipakai)
+input string SimbolXAU = "XAUUSDc"; // Nama simbol emas di Market Watch (kosongkan bila tidak dipakai)
+input string SimbolNAS = "USTECc"; // Nama simbol NAS100 di Market Watch (kosongkan bila tidak dipakai)
+input string SimbolBTC = "BTCUSDc"; // Nama simbol Bitcoin di Market Watch (kosongkan bila tidak dipakai)
 input int    JumlahBar = 800;      // Jumlah candle per timeframe (minimal 150). Jaga di bawah 900 agar muat batas 1 MB Upstash gratis
 
 #define NSYM 3
