@@ -1,0 +1,137 @@
+"""Worker tanpa server untuk GitHub Actions (pengganti /api/mt5 + cron di Vercel).
+
+Alur:
+  EA di MT5  --LPUSH-->  antrean Redis (Upstash)  --RPOP-->  worker.py (GitHub Actions)
+                                                              |-- app.mt5_ingest(kiriman)   (hitung sinyal, konfirmasi M1, notifikasi)
+                                                              `-- app.cron_run()            (putaran cron tiap menit, seperti INTERNAL_CRON=1)
+
+Dijalankan oleh .github/workflows/sinyal-worker.yml. Satu run hidup LOOP_MIN menit (bawaan 50) lalu run baru
+menyambung. Kiriman EA yang datang saat jeda disimpan di antrean, jadi tidak hilang.
+
+Variabel lingkungan (semua opsional kecuali tiga pertama):
+  CRON_SECRET, NTFY_TOPIC, KV_REST_API_URL + KV_REST_API_TOKEN (atau UPSTASH_REDIS_REST_URL/TOKEN)
+  LOOP_MIN   lama hidup dalam menit, 0 = satu kali periksa lalu selesai      (50)
+  POLL_S     jeda cek antrean, detik, minimal 5 (makin kecil makin boros kuota Upstash) (60)
+  CRON_S     jeda putaran cron, detik, minimal 30                            (60)
+  MAX_AGE_S  kiriman lebih tua dari ini dibuang                              (1200)
+  QUEUE_KEY  nama antrean di Redis, harus sama dengan di EA                  (sinyal:mt5q)
+"""
+import hmac
+import json
+import os
+import sys
+import time
+
+import app as A
+import notify
+
+QKEY = os.getenv("QUEUE_KEY", "sinyal:mt5q").strip() or "sinyal:mt5q"
+
+
+def _num(name, default, lo=0.0):
+    try:
+        return max(float(os.getenv(name, "") or default), lo)
+    except ValueError:
+        return max(float(default), lo)
+
+
+LOOP_MIN = _num("LOOP_MIN", 50)
+POLL_S = _num("POLL_S", 60, 5)
+CRON_S = _num("CRON_S", 60, 30)
+MAX_AGE_S = _num("MAX_AGE_S", 1200, 60)
+BATCH = int(_num("BATCH", 30, 1))
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def pop_batch():
+    """Ambil sampai BATCH kiriman, yang paling lama lebih dulu (EA memakai LPUSH, kita RPOP)."""
+    r = notify._rcall(["RPOP", QKEY, BATCH])
+    if r is None:
+        return []
+    return list(r) if isinstance(r, list) else [r]
+
+
+def process(raw):
+    """Proses satu kiriman EA. Kembalikan ringkasan teks, atau None bila dilewati."""
+    try:
+        j = json.loads(raw)
+    except (TypeError, ValueError):
+        log("kiriman rusak (bukan JSON), dilewati")
+        return None
+    secret = os.getenv("CRON_SECRET", "").strip()
+    if not secret or not hmac.compare_digest(str(j.get("key") or "").encode(), secret.encode()):
+        log("kunci kiriman tidak cocok dengan CRON_SECRET, dilewati")
+        return None
+    try:
+        sent = float(j.get("sent") or 0)
+    except (TypeError, ValueError):
+        sent = 0.0
+    if sent and time.time() - sent > MAX_AGE_S:
+        log(f"kiriman terlalu lama ({int(time.time() - sent)} detik), dilewati")
+        return None
+    out = A.mt5_ingest(j)
+    terkirim = out.get("sent") or []
+    return (f"ingest ok: hitung {len(out.get('computed') or [])} sinyal, "
+            f"notifikasi {len(terkirim)}, catatan {len(out.get('notes') or [])}"
+            + (" | " + "; ".join(out["notes"][:3]) if out.get("notes") else ""))
+
+
+def run_cron():
+    try:
+        res = A.cron_run(click=A.app_url())
+    except Exception as e:  # noqa: BLE001 - worker tidak boleh mati
+        log(f"cron_run galat: {type(e).__name__}: {str(e)[:120]}")
+        return
+    if isinstance(res, dict) and res.get("error"):
+        log("cron:", res["error"])
+    else:
+        n = len((res or {}).get("sent") or []) if isinstance(res, dict) else 0
+        log(f"cron ok, notifikasi {n}")
+
+
+def main():
+    if not notify._redis():
+        log("ERROR: KV_REST_API_URL/KV_REST_API_TOKEN belum diisi. Worker butuh Redis untuk membaca antrean EA.")
+        return 2
+    if not os.getenv("CRON_SECRET", "").strip():
+        log("ERROR: CRON_SECRET belum diisi.")
+        return 2
+    if not notify.channels():
+        log("PERINGATAN: belum ada kanal notifikasi (isi NTFY_TOPIC). Sinyal tetap dihitung tapi tidak dikirim.")
+
+    end = time.time() + LOOP_MIN * 60
+    next_cron = 0.0
+    total = fails = 0
+    log(f"worker mulai: antrean={QKEY}, loop={LOOP_MIN:g} menit, cek tiap {POLL_S:g} detik")
+    while True:
+        try:
+            items = pop_batch()
+            fails = 0
+        except Exception as e:  # noqa: BLE001
+            items = []
+            fails += 1
+            log(f"gagal baca antrean ({fails}): {type(e).__name__}: {str(e)[:120]}")
+        for raw in items:
+            try:
+                s = process(raw)
+            except Exception as e:  # noqa: BLE001
+                log(f"ingest galat: {type(e).__name__}: {str(e)[:160]}")
+                continue
+            if s:
+                total += 1
+                log(s)
+        if time.time() >= next_cron:
+            run_cron()
+            next_cron = time.time() + CRON_S
+        if LOOP_MIN <= 0 or time.time() >= end:
+            break
+        time.sleep(min(POLL_S * (1 + min(fails, 5)), max(end - time.time(), 0)))
+    log(f"worker selesai: {total} kiriman diproses")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

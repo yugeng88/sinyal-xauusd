@@ -1,0 +1,82 @@
+PERUBAHAN: sinyal v19.56 + Jalur 2 (tanpa server, tanpa Vercel)
+================================================================
+
+Zip ini berisi seluruh proyek seperti zip sebelumnya, ditambah file baru.
+File lama (app.py, signals.py, dan lainnya) TIDAK diubah sama sekali.
+
+A. FILE YANG PERLU DIUPLOAD KE GITHUB (repo yugeng88/sinyal-xauusd)
+--------------------------------------------------------------------
+Hanya 2 file baru. Yang lain tidak perlu disentuh.
+
+ 1. worker.py                          -> upload ke folder utama repo
+    (Add file > Upload files, pilih worker.py, Commit changes)
+
+ 2. .github/workflows/sinyal-worker.yml -> dibuat lewat "Create new file"
+    Folder tersembunyi (.github) sulit dipilih dari HP, jadi buat begini:
+      a. Repo > Add file > Create new file
+      b. Pada kolom nama, ketik persis:  .github/workflows/sinyal-worker.yml
+         (ketik "/" dan folder terbentuk sendiri)
+      c. Buka file "sinyal-worker.yml" di zip ini (ada di folder utama zip),
+         salin seluruh isinya, tempel ke kotak isi file
+      d. Commit changes
+
+ Opsional: tests/test_worker.py (uji otomatis, boleh dilewati).
+
+B. FILE UNTUK MT5 (bukan untuk GitHub)
+--------------------------------------
+ SinyalMT5-upstash.mq5  -> EA baru yang mengirim ke Upstash, ganti EA lama.
+ Cara pasang: lihat PANDUAN_JALUR2.md bagian D.
+
+C. ENVIRONMENT YANG PERLU DITAMBAH (di GitHub, bukan Vercel/Render)
+-------------------------------------------------------------------
+Di GitHub, "environment variable" namanya SECRETS (rahasia) dan VARIABLES (biasa).
+
+Cara membuka halamannya:
+  1. Buka github.com/yugeng88/sinyal-xauusd di browser HP
+     (bila menu tidak terlihat, pilih "Request Desktop Website")
+  2. Ketuk tab Settings
+  3. Di menu samping, ketuk "Secrets and variables" lalu "Actions"
+
+Cara menambah SECRET:
+  1. Di halaman Actions, ketuk tab "Secrets"
+  2. Ketuk "New repository secret"
+  3. Name = nama dari tabel di bawah (ketik persis, huruf besar semua)
+  4. Secret = nilainya (tempel dari catatan Anda)
+  5. Ketuk "Add secret". Ulangi untuk tiap nama.
+
+Cara menambah VARIABLE (hanya bila perlu):
+  1. Ketuk tab "Variables"
+  2. Ketuk "New repository variable", isi Name dan Value, lalu "Add variable"
+
+SECRETS yang wajib ditambah sekarang:
+  CRON_SECRET          kata sandi buatan Anda; harus sama dengan input Kunci di EA
+  NTFY_TOPIC           nama topik ntfy yang sudah Anda subscribe di HP
+  KV_REST_API_URL      URL REST dari Upstash (bagian REST API)
+  KV_REST_API_TOKEN    token REST dari Upstash yang bisa menulis (bukan read-only)
+  TWELVEDATA_API_KEY   kunci dari dashboard Twelve Data
+
+SECRETS opsional:
+  FRED_API_KEY         untuk tab berita (boleh dilewati)
+  ANTHROPIC_API_KEY    hanya bila memakai Analisis AI (berbayar per pemakaian)
+  NTFY_TOKEN           hanya bila topik ntfy Anda dilindungi
+
+VARIABLES opsional (kosong = pakai nilai bawaan kode):
+  NOTIFY_TARGETS       bawaan XAUUSD:M15,NASDAQ:M15
+  NASDAQ_SOURCE, NEWS_CALLS_PER_MIN, NEWS_HISTORY_N, NEWS_HISTORY_FROM
+  POLL_S               jeda cek antrean, detik (bawaan 60)
+  CRON_S               jeda cron, detik (bawaan 60)
+  EXTRA_ENV            pengaturan lain, satu baris per KUNCI=NILAI
+
+D. SETELAH SEMUA TERISI
+-----------------------
+  1. Tab Actions > Sinyal Worker > Run workflow
+  2. Buka run yang berjalan: log harus menulis "worker mulai"
+  3. Setelah EA baru terpasang: log menulis "ingest ok"
+
+E. PERHATIAN
+------------
+  - Repo harus PUBLIK (paket gratis Actions). Kode strategi jadi terbuka;
+    rahasia aman karena ada di Secrets.
+  - Pantau dashboard Upstash > Usage: paket gratis 500 ribu perintah/bulan,
+    pengaturan bawaan mendekati batas itu.
+  - Belum diuji di GitHub/Upstash/MT5 sungguhan (hanya uji offline).
