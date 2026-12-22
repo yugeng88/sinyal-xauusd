@@ -1,0 +1,69 @@
+name: Sinyal Worker
+on:
+  schedule:
+    - cron: "7-59/10 * * * *"    # cadangan: bila rantai run terputus, jadwal ini menyalakan lagi (sengaja bukan :00/:15/:30/:45)
+  workflow_dispatch:             # tombol "Run workflow" untuk menyalakan manual
+    inputs:
+      loop:
+        description: "true = diisi otomatis oleh run sebelumnya (biarkan kosong bila menekan manual)"
+        required: false
+        default: "false"
+  push:                          # otomatis menyala lagi tiap kali kode diubah
+    branches: [main]
+    paths:
+      - "*.py"
+      - "requirements*.txt"
+      - ".github/workflows/sinyal-worker.yml"
+concurrency:
+  group: sinyal-worker
+  cancel-in-progress: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.loop != 'true') }}
+permissions:
+  contents: read
+  actions: write                 # agar run ini bisa menyambung run berikutnya
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Pasang pustaka
+        run: pip install -r requirements.txt
+      - name: Variabel tambahan (opsional)
+        env:
+          EXTRA_ENV: ${{ vars.EXTRA_ENV }}
+        run: |
+          # isi variabel EXTRA_ENV berisi baris KUNCI=NILAI untuk pengaturan lain (mis. RR_XAUUSD=2). Boleh kosong.
+          if [ -n "$EXTRA_ENV" ]; then printf '%s\n' "$EXTRA_ENV" >> "$GITHUB_ENV"; fi
+      - name: Jalankan worker
+        id: run
+        run: python worker.py
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          NTFY_SERVER: ${{ vars.NTFY_SERVER }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTIFY_TARGETS: ${{ vars.NOTIFY_TARGETS }}
+          NASDAQ_SOURCE: ${{ vars.NASDAQ_SOURCE }}
+          NEWS_CALLS_PER_MIN: ${{ vars.NEWS_CALLS_PER_MIN }}
+          NEWS_HISTORY_N: ${{ vars.NEWS_HISTORY_N }}
+          NEWS_HISTORY_FROM: ${{ vars.NEWS_HISTORY_FROM }}
+          APP_URL: ${{ vars.APP_URL }}
+          POLL_S: ${{ vars.POLL_S }}
+          CRON_S: ${{ vars.CRON_S }}
+          LOOP_MIN: ${{ vars.LOOP_MIN || '50' }}
+      - name: Sambung run berikutnya
+        if: steps.run.outcome == 'success' && (vars.LOOP_MIN || '50') != '0'   # hanya bila worker selesai normal (galat konfigurasi tidak memicu putaran cepat)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run sinyal-worker.yml --ref ${{ github.ref_name }} -f loop=true || echo "Gagal menyambung; jadwal cron tetap menjadi cadangan"
