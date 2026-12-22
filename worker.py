@@ -22,6 +22,10 @@ import os
 import sys
 import time
 
+# Actions mengirim Variables/Secrets yang tidak diisi sebagai teks kosong. Hapus agar kode memakai nilai bawaan.
+for _k in [k for k, v in os.environ.items() if not v.strip()]:
+    del os.environ[_k]
+
 import app as A
 import notify
 

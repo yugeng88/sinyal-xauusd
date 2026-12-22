@@ -8,7 +8,7 @@
 //| Ia hanya membaca harga dan mengirimnya lewat internet.            |
 //+------------------------------------------------------------------+
 #property copyright "Aplikasi sinyal pribadi"
-#property version   "2.01"
+#property version   "2.02"
 #property description "Kirim candle broker (M1-H1) ke antrean Upstash tiap menit. Tidak melakukan trading."
 
 input string UpstashUrl   = "";    // Alamat REST Upstash, contoh https://xxxx.upstash.io (tanpa / di akhir)
@@ -31,6 +31,29 @@ datetime        lastTry    = 0;
 int             okCount    = 0;
 string          lastStatus = "menunggu candle M1 berikutnya";
 string          baseUrl;
+string          token;
+
+//+------------------------------------------------------------------+
+//| Bersihkan hasil tempel: spasi, baris baru, kutip, "NAMA=" di depan |
+//+------------------------------------------------------------------+
+string Bersih(string v)
+  {
+   StringReplace(v, "\r", "");
+   StringReplace(v, "\n", "");
+   StringReplace(v, "\t", "");
+   StringReplace(v, "\"", "");
+   StringReplace(v, "'", "");
+   StringTrimLeft(v);
+   StringTrimRight(v);
+   if(StringFind(v, "UPSTASH_") == 0 || StringFind(v, "KV_") == 0)
+     {
+      int p = StringFind(v, "=");
+      if(p >= 0)
+         v = StringSubstr(v, p + 1);
+      StringTrimLeft(v);
+     }
+   return(v);
+  }
 
 //+------------------------------------------------------------------+
 int OnInit()
@@ -38,20 +61,31 @@ int OnInit()
    SYMS[0] = SimbolXAU;
    SYMS[1] = SimbolNAS;
    SYMS[2] = SimbolBTC;
-   baseUrl = UpstashUrl;
-   while(StringLen(baseUrl) > 0 && StringSubstr(baseUrl, StringLen(baseUrl) - 1) == "/")
-      baseUrl = StringSubstr(baseUrl, 0, StringLen(baseUrl) - 1);
+   baseUrl = Bersih(UpstashUrl);
+   token   = Bersih(UpstashToken);
+   if(StringFind(baseUrl, "https://") == 0)
+     {
+      int garis = StringFind(baseUrl, "/", 8);               // buang path setelah nama domain
+      if(garis > 0)
+         baseUrl = StringSubstr(baseUrl, 0, garis);
+     }
 
    if(StringLen(Kunci) == 0)
      {
       Alert("SinyalMT5: isi input 'Kunci' dengan CRON_SECRET.");
       return(INIT_PARAMETERS_INCORRECT);
      }
-   if(StringLen(baseUrl) == 0 || StringLen(UpstashToken) == 0)
+   if(StringLen(baseUrl) == 0 || StringLen(token) == 0)
      {
       Alert("SinyalMT5: isi input 'UpstashUrl' dan 'UpstashToken' (dari dashboard Upstash > REST API).");
       return(INIT_PARAMETERS_INCORRECT);
      }
+   if(StringFind(baseUrl, "https://") != 0 || StringFind(baseUrl, ".upstash.io") < 0)
+     {
+      Alert("SinyalMT5: UpstashUrl salah. Harus https://....upstash.io (bagian REST API), terbaca: " + baseUrl);
+      return(INIT_PARAMETERS_INCORRECT);
+     }
+   Print("SinyalMT5: alamat yang WAJIB ada di daftar Allow WebRequest: ", baseUrl);
    for(int s = 0; s < NSYM; s++)
      {
       if(SYMS[s] == "")
@@ -161,15 +195,15 @@ bool Push()
    if(len > 0)
       ArrayResize(body, len - 1);                              // buang karakter nol di akhir
    ResetLastError();
-   string hdr = "Authorization: Bearer " + UpstashToken + "\r\nContent-Type: text/plain\r\n";
+   string hdr = "Authorization: Bearer " + token + "\r\nContent-Type: text/plain\r\n";
    int code = WebRequest("POST", baseUrl + "/lpush/" + NamaAntrean, hdr, 20000, body, res, resHeaders);
    string txt = CharArrayToString(res, 0, WHOLE_ARRAY, CP_UTF8);
 
    if(code == -1)
      {
       int err = GetLastError();
-      if(err == 4014)
-         lastStatus = "DITOLAK MT5. Buka Tools > Options > Expert Advisors, centang 'Allow WebRequest', tambahkan " + baseUrl;
+      if(err == 4014 || err == 4006)
+         lastStatus = "DITOLAK MT5 (error " + IntegerToString(err) + "). Tools > Options > Expert Advisors, centang 'Allow WebRequest', tambahkan persis: " + baseUrl;
       else
          lastStatus = "gagal kirim (error " + IntegerToString(err) + "), dicoba lagi otomatis";
       Print("SinyalMT5: ", lastStatus);

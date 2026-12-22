@@ -1,3 +1,17 @@
+PERBAIKAN worker.py
+===================
+- Variables kosong dari GitHub Actions tidak lagi memicu ValueError int('').
+- Cukup ganti worker.py di GitHub.
+
+PERUBAHAN: EA 2.02 (error 4006)
+===============================
+- Hanya SinyalMT5-upstash.mq5 yang berubah. Versi aplikasi tetap 19.58.
+- Input URL/token dibersihkan otomatis (spasi, kutip, "NAMA=").
+- URL yang bukan https://....upstash.io ditolak saat EA dipasang.
+- Error 4006 menampilkan alamat yang harus didaftarkan di Allow WebRequest.
+- Belum dikompilasi dan belum diuji di MT5.
+- Alamat vercel.app di PANDUAN_MT5.txt adalah cara lama, bukan untuk EA Upstash.
+
 PERUBAHAN: sinyal v19.58
 ========================
 - Nomor versi aplikasi naik dari 19.56 ke 19.58.
