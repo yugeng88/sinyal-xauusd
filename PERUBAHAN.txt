@@ -1,3 +1,7 @@
+PERUBAHAN: sinyal v19.61
+========================
+- jalankan-web.bat memakai port 80.
+
 PERUBAHAN: sinyal v19.60
 ========================
 - Baru: jalankan-web.bat untuk menjalankan halaman web di VPS Windows (pengganti Vercel).

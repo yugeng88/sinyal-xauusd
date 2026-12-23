@@ -18,6 +18,6 @@ call "%CFG%"
 echo Memasang pustaka, tunggu...
 %PY% -m pip install -q -r requirements.txt waitress || (echo GAGAL memasang pustaka. & pause & exit /b 1)
 echo.
-echo Web berjalan di port 8080. JANGAN tutup jendela ini.
-%PY% -m waitress --port=8080 --threads=8 wsgi:app
+echo Web berjalan di port 80. JANGAN tutup jendela ini.
+%PY% -m waitress --port=80 --threads=8 wsgi:app
 pause
