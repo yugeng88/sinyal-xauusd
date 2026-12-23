@@ -1,3 +1,9 @@
+PERUBAHAN: sinyal v19.60
+========================
+- Baru: jalankan-web.bat untuk menjalankan halaman web di VPS Windows (pengganti Vercel).
+- Token dan CRON_SECRET disimpan di folder pengguna VPS, bukan di repo.
+- .bat belum diuji di Windows.
+
 PERUBAHAN: sinyal v19.59
 ========================
 - Workflow berjalan pada setiap unggahan ke branch main (filter paths dihapus).
