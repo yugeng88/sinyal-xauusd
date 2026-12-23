@@ -15,6 +15,7 @@ set /p "SEC=Tempel CRON_SECRET lalu Enter: "
 
 :jalan
 call "%CFG%"
+set "KUNCI_OFFSET=1"
 echo Memasang pustaka, tunggu...
 %PY% -m pip install -q -r requirements.txt waitress || (echo GAGAL memasang pustaka. & pause & exit /b 1)
 echo.

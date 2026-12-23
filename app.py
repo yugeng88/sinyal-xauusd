@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import requests
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 import data
 import news
@@ -33,7 +33,7 @@ import icons
 import page
 import signals
 
-VERSION = "19.61"
+VERSION = "19.62"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -328,6 +328,8 @@ def api_signal():
 @app.post("/api/offset")
 def api_offset():
     """Simpan penyesuaian harga dari dasbor supaya notifikasi ntfy memakai angka yang sama."""
+    if os.getenv("KUNCI_OFFSET") == "1" and request.remote_addr not in ("127.0.0.1", "::1"):
+        return jsonify(saved=False, error="Penyesuaian harga hanya bisa diubah dari browser di VPS"), 403
     j = request.get_json(silent=True) or {}
     sym = str(j.get("symbol") or "").upper()
     if sym not in SYMS:
@@ -1144,6 +1146,20 @@ def _cors(resp):
     resp.headers["Access-Control-Allow-Origin"] = os.getenv("CANDLES_ORIGIN", "https://yugeng88.github.io").strip() or "*"
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+CRT_FILES = {"index.html": "text/html", "crt_engine.js": "text/javascript", "apple-touch-icon.png": "image/png",
+             "favicon-32.png": "image/png", "icon-512.png": "image/png"}
+
+
+@app.get("/crt/")
+@app.get("/crt/<name>")
+def crt_page(name="index.html"):
+    """Halaman CRT Sniper disajikan dari server yang sama, supaya candle MT5 bisa dibaca tanpa Vercel."""
+    if name not in CRT_FILES:
+        return jsonify(error="tidak ada"), 404
+    return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crt"), name,
+                               mimetype=CRT_FILES[name], max_age=0)
 
 
 @app.get("/api/candles")

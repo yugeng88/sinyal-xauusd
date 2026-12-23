@@ -1,3 +1,8 @@
+PERUBAHAN: sinyal v19.62
+========================
+- Halaman CRT Sniper v36 tersedia di /crt/.
+- Di VPS, penyesuaian harga hanya bisa diubah dari browser VPS.
+
 PERUBAHAN: sinyal v19.61
 ========================
 - jalankan-web.bat memakai port 80.
