@@ -1,3 +1,9 @@
+PERUBAHAN: sinyal v19.59
+========================
+- Workflow berjalan pada setiap unggahan ke branch main (filter paths dihapus).
+- Nomor versi naik ke 19.59.
+- Termasuk perbaikan worker.py (Variables kosong) dan EA 2.02.
+
 PERBAIKAN worker.py
 ===================
 - Variables kosong dari GitHub Actions tidak lagi memicu ValueError int('').

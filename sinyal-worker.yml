@@ -8,12 +8,8 @@ on:
         description: "true = diisi otomatis oleh run sebelumnya (biarkan kosong bila menekan manual)"
         required: false
         default: "false"
-  push:                          # otomatis menyala lagi tiap kali kode diubah
+  push:                          # setiap unggahan/commit ke main langsung menjalankan worker
     branches: [main]
-    paths:
-      - "*.py"
-      - "requirements*.txt"
-      - ".github/workflows/sinyal-worker.yml"
 concurrency:
   group: sinyal-worker
   cancel-in-progress: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.loop != 'true') }}
