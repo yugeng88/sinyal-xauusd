@@ -1,0 +1,20 @@
+# Blueprint Render (opsional): server TAMPILAN saja. Notifikasi dan perhitungan sinyal tetap di GitHub Actions.
+# Sengaja TIDAK ada INTERNAL_CRON dan NTFY_TOPIC, supaya server ini tidak menghitung sinyal atau mengirim notifikasi dobel.
+services:
+  - type: web
+    name: sinyal-xauusd
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install -r requirements-vps.txt
+    startCommand: gunicorn wsgi:app --workers 1 --threads 8 --bind 0.0.0.0:$PORT --timeout 120
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: KV_REST_API_URL
+        sync: false
+      - key: KV_REST_API_TOKEN
+        sync: false
+      - key: TWELVEDATA_API_KEY
+        sync: false

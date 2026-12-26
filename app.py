@@ -33,7 +33,7 @@ import icons
 import page
 import signals
 
-VERSION = "19.62"
+VERSION = "19.65"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -975,6 +975,16 @@ def cron_run(ts=None, click=None):
                 sent.append({"jenis": "news_salah", "target": row["id"], "hasil": r})
     except Exception as e:  # noqa: BLE001
         notes.append(f"catatan sinyal news: {type(e).__name__}")
+    try:
+        import market_hours
+        for ev in market_hours.due(ts.to_pydatetime()):
+            for k in ev["also_mark"]:
+                notify.once(k)
+            r = notify.deliver(ev["key"], ev["title"], ev["message"], 4, ["alarm_clock"], click or app_url())
+            if r:
+                sent.append({"jenis": "pasar_tutup", "target": ev["kind"], "hasil": r})
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"catatan peringatan pasar: {type(e).__name__}")
     _last_cron["at"] = ts.isoformat()
     if time.time() - _cron_seen.get("w", 0) > 300:          # terbaca juga oleh instance lain; hemat kuota Redis
         notify.kv_set("last_cron", ts.isoformat())

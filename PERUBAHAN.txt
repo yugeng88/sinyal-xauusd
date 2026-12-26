@@ -1,3 +1,35 @@
+TAMBAHAN (untuk hari Minggu, server tampilan di Render): render.yaml dan PANDUAN_RENDER_TAMPILAN.md (keduanya baru,
+  tidak perlu diupload ke GitHub kecuali Anda mau memakai Blueprint). Isi Render hanya 3 variabel; lihat panduan.
+CRT: gunakan crt-sniper-v39.zip (alamat server diingat di HP lewat ?mt5=).
+
+PERUBAHAN: sinyal v19.65 (peringatan pasar akan tutup)
+=====================================================
+FILE YANG PERLU DIUPLOAD KE GITHUB (hanya 2):
+  1. market_hours.py   (BARU)
+  2. app.py            (diubah: memanggil market_hours di cron_run, VERSION 19.65)
+  Opsional (uji otomatis, boleh dilewati): tests/test_market_hours.py, tests/test_sniper.py, tests/test_v18.py
+Setelah commit, worker GitHub Actions menyala ulang sendiri. Tidak ada secret baru yang wajib.
+
+APA YANG BARU
+  Notifikasi ntfy "PASAR TUTUP AKHIR PEKAN 60 MENIT LAGI" dan "15 MENIT LAGI", berisi hari dan jam WIB,
+  jam New York, dan kapan pasar buka lagi. Bawaan: Jumat 17.00 New York (musim dingin = Sabtu 05.00 WIB,
+  musim panas AS = Sabtu 04.00 WIB). Jam New York dihitung otomatis mengikuti jam musim panas AS.
+  Satu peringatan per kejadian dan tidak berulang. BTCUSD tidak ikut (pasar buka terus).
+
+PENGATURAN (opsional). Di GitHub: Settings > Secrets and variables > Actions > Variables > buat variabel
+  bernama EXTRA_ENV, isinya satu baris per pengaturan, mis.:
+      MARKET_DAILY_BREAK=17:00-18:00
+      MARKET_CLOSE_SHIFT_MIN=-5
+  MARKET_WARN=0                  matikan fitur
+  MARKET_WARN_MIN=60,15          peringatan berapa menit sebelum tutup
+  MARKET_WEEKLY_CLOSE=FRI 17:00  tutup akhir pekan (waktu New York)
+  MARKET_WEEKLY_OPEN=SUN 17:00   buka lagi (waktu New York)
+  MARKET_DAILY_BREAK=17:00-18:00 aktifkan peringatan jeda harian Senin-Kamis (bawaan: mati)
+  MARKET_CLOSE_SHIFT_MIN=0       geser jam tutup (negatif = broker tutup lebih awal)
+  MARKET_LABEL=XAUUSD dan NASDAQ 100   teks nama instrumen di pesan
+CATATAN: jam bawaan adalah perkiraan umum, bukan jadwal resmi broker Anda. Cocokkan dengan MT5
+  (Market Watch > klik kanan simbol > Specification > Trade Sessions) lalu atur lewat variabel di atas.
+
 PERUBAHAN: sinyal v19.62
 ========================
 - Halaman CRT Sniper v36 tersedia di /crt/.
