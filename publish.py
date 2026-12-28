@@ -53,6 +53,8 @@ def snapshot():
         except Exception as e:  # noqa: BLE001 - satu bagian gagal tidak boleh menghentikan yang lain
             print("publish:", path, type(e).__name__, flush=True)
 
+    # v19.67: penerbitan 24 jam tidak boleh memakai token API Claude (aktifkan: DASHBOARD_AI=1)
+    key = None if os.getenv("DASHBOARD_AI") == "1" else os.environ.pop("ANTHROPIC_API_KEY", None)
     try:
         alive = A.mt5_alive_map()
         idle_due = t - _prev.get("idle", 0) >= IDLE_S
@@ -86,6 +88,8 @@ def snapshot():
                     candles[f"{s}:{tf}"] = rec
     finally:
         notify.kv_get, notify.offset_record = old_get, old_off
+        if key is not None:
+            os.environ["ANTHROPIC_API_KEY"] = key
     _prev["api"] = api
     return {"at": time.time(), "version": A.VERSION, "api": api}, candles
 

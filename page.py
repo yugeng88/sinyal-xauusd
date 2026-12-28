@@ -171,6 +171,11 @@ main>*{min-width:0}
   background:linear-gradient(180deg,rgba(var(--k52-88-224),.60),rgba(var(--k96-58-200),.50));
   box-shadow:0 0 0 1px rgba(var(--k128-150-255),.35),0 0 20px rgba(var(--k88-110-255),.50)}
 .tab[aria-selected="true"] .ti{opacity:1}
+.gayas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.gy{background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:14px;padding:6px 0;font:inherit}
+.gy small{display:block;font-size:11px}
+.gy[aria-pressed="true"]{color:var(--on-acc);border-color:transparent;background:linear-gradient(90deg,var(--ac-a),var(--ac-b))}
+body.onnews .gayas{display:none}
 .tfs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tf{background:rgba(var(--k13-22-51),.85);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:8px 0;
   font:700 13px var(--font);cursor:pointer;transition:.18s}
@@ -338,6 +343,11 @@ body:not([data-view="home"]) .disc{display:none}
     <button class="tab" role="tab" id="tab-NASDAQ" data-sym="NASDAQ"><span class="ti" aria-hidden="true"></span><span>NASDAQ</span></button>
     <button class="tab" role="tab" id="tab-BTCUSD" data-sym="BTCUSD"><span class="ti" aria-hidden="true"></span><span>BTCUSD</span></button>
     <button class="tab" role="tab" id="tab-NEWS" data-sym="NEWS"><span class="ti" aria-hidden="true"></span><span>NEWS</span></button>
+  </div>
+  <div class="gayas" aria-label="Gaya trading">
+    <button type="button" class="gy" data-g="M5"><b>Scalping</b><small>M5</small></button>
+    <button type="button" class="gy" data-g="M15 M30"><b>Day Trade</b><small>M15 · M30</small></button>
+    <button type="button" class="gy" data-g="H1"><b>Swing</b><small>H1</small></button>
   </div>
   <div class="tfs" role="tablist" aria-label="Pilih timeframe">
     <button class="tf" role="tab" data-tf="M5">M5</button>
@@ -997,6 +1007,7 @@ function switchView(sym, tf){
   history.replaceState(null,"","#"+sym.toLowerCase()+"-"+tf.toLowerCase());
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.sym===sym));
   document.querySelectorAll(".tf").forEach(b=>b.setAttribute("aria-selected", b.dataset.tf===tf));
+  syncGaya(tf);
   $("main").innerHTML = '<div class="empty" id="loading">Mengambil data pasar…</div>';
   ["sumcard","indcard","histcard","statcard"].forEach(i=>$(i).hidden=true);
   $("err").hidden = true; $("src").textContent = ""; $("stat").textContent = "menghubungkan…";
@@ -1005,6 +1016,9 @@ function switchView(sym, tf){
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.sym, curTF)));
 document.querySelectorAll(".tf").forEach(b=>b.addEventListener("click",()=>switchView(cur, b.dataset.tf)));
+/* v19.67: gaya trading = pilihan cepat timeframe; mesin sinyal tidak berubah */
+function syncGaya(tf){ document.querySelectorAll(".gy").forEach(b=>b.setAttribute("aria-pressed", b.dataset.g.split(" ").includes(tf))); }
+document.querySelectorAll(".gy").forEach(b=>b.addEventListener("click",()=>{ const t=b.dataset.g.split(" "); if(!t.includes(curTF)) switchView(cur, t[0]); }));
 
 function tick(){
   if(!last) return;
@@ -1080,6 +1094,7 @@ async function cycle(){ await load(); setTimeout(cycle, cur==="NEWS" ? newsDelay
 document.body.classList.toggle("onnews", cur==="NEWS");
 document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.sym===cur));
 document.querySelectorAll(".tf").forEach(b=>b.setAttribute("aria-selected", b.dataset.tf===curTF));
+syncGaya(curTF);
 $("bp").value = ls("bp_"+cur); $("sp").value = ls("sp_"+cur);
 OFF = loadOff(cur); renderCal();
 cycle(); setInterval(tick, 15000);

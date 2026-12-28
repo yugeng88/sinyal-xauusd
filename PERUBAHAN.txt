@@ -1,3 +1,10 @@
+PERUBAHAN: sinyal v19.68
+- Notifikasi entry/konfirmasi/keluar/melemah dari aplikasi sinyal dimatikan. Notifikasi berita tetap. CRT tidak diubah.
+
+PERUBAHAN: sinyal v19.67
+- Pilihan Gaya Trading: Scalping (M5), Day Trade (M15/M30), Swing (H1). Mesin sinyal, TP/SL, dan CRT tidak diubah.
+- Penerbit dasbor tidak lagi memanggil API Claude.
+
 PERUBAHAN: sinyal v19.66 (dasbor di GitHub Pages, tanpa Vercel)
 Lihat PASANG_DARI_HP.txt. EA, VPS, strategi, dan notifikasi ntfy tidak diubah.
 

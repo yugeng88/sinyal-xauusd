@@ -166,6 +166,9 @@ def forget(key):
 
 def deliver(key, title, message, priority=3, tags=(), click=None):
     """once() + send() + coba lagi pada tick berikutnya bila semua kanal gagal. None = sudah pernah/dilewati."""
+    # v19.68: entry hanya dari CRT. NOTIFY_SINYAL=0 membuang notifikasi entry/keluar sinyal; berita tetap terkirim.
+    if os.getenv("NOTIFY_SINYAL") == "0" and str(key).startswith(("sig:", "cfm:", "exit:", "weak:")):
+        return None
     if not channels() or not once(key):
         return None
     res = send(title, message, priority, tags, click)
