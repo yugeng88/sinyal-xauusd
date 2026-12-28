@@ -861,12 +861,12 @@ function calCardHtml(c){
     const lean = r.gold ? `<b class="${r.gold}">Emas: ${r.gold}</b> · ` : "";
     html += `<div class="calrow"><span class="cur">${esc(e.currency)}</span><div class="cb">${imp}<b>${esc(e.title)}</b> <small>${esc(e.category)}${e.impact!=="high"?" · medium":""}${e.source==="feed"?"":" · "+esc(e.source)}${e.relevance==="langsung"?"":" · dampak tidak langsung"}</small>
       <div><small>Perkiraan ${esc(e.forecast||"–")} · Sebelumnya ${esc(e.previous||"–")} · Actual ${e.actual?`<b style="color:var(--text)">${esc(e.actual)}</b>`:(inp||"–")}</small></div>
-      ${r.text?`<div class="rd"><small>${lean}${esc(r.text)}</small></div>`:""}</div></div>`;
+      ${r.text?`<div class="rd"><small>${lean}${esc(r.text)}</small></div>`:""}${e.ai?`<div class="rd"><small>AI (${esc(e.ai.tahap)}) · Emas: <b class="${esc(e.ai.bias)}">${e.ai.bias==="WAIT"?"TUNGGU":esc(e.ai.bias)+" "+esc(e.ai.confidence)+"%"}</b><br>${esc(e.ai.summary)}${(e.ai.risks||[]).length?"<br>Risiko: "+e.ai.risks.map(esc).join("; "):""}</small></div>`:""}</div></div>`;
   });
   const cover = fu ? `Data Forex Factory baru tersedia sampai ${esc(fu)} WIB (feed gratis hanya memuat pekan ini dan pekan depan). Setelah tanggal itu hanya jadwal resmi radar (high-impact) yang tampil; berita medium dan high lainnya akan muncul sendiri saat feed memuatnya.` : `Berita dari kalender Forex Factory memuat pekan ini dan pekan depan; setelahnya hanya jadwal resmi radar (high-impact) yang tampil.`;
   return `<section class="card" id="calcard"><h2>${title}</h2>${gd}${feedWarn}${chips}
     <p class="note">Titik <span class="imp high"></span> = high, <span class="imp medium"></span> = medium. Jam WIB. ${cover} Bila Actual belum terbaca otomatis, ketik di kolom Actual (tekan Enter) untuk melihat pembacaan kejutan.</p>${html}
-    <p class="note" style="margin-top:10px">Lapisan ini <b>tidak memberi sinyal Entry/SL/TP</b>: untuk berita-berita ini belum ada riwayat reaksi harga di aplikasi. Isinya: hitung mundur, angka, pembacaan kejutan, dan peringatan "hindari entry baru" di sekitar jam rilis. Notifikasi dan peringatan hanya untuk berita high; medium hanya ditampilkan. Arah untuk emas hanya untuk berita USD (tambahkan mata uang lain lewat NEWS_CAL_CURRENCIES).</p></section>`;
+    <p class="note" style="margin-top:10px">Lapisan ini <b>tidak memberi sinyal Entry/SL/TP</b>; berita high bisa mendapat arah BUY/SELL/TUNGGU dari AI mulai 2 jam sebelum rilis: untuk berita-berita ini belum ada riwayat reaksi harga di aplikasi. Isinya: hitung mundur, angka, pembacaan kejutan, dan peringatan "hindari entry baru" di sekitar jam rilis. Notifikasi dan peringatan hanya untuk berita high; medium hanya ditampilkan. Arah untuk emas hanya untuk berita USD (tambahkan mata uang lain lewat NEWS_CAL_CURRENCIES).</p></section>`;
 }
 setInterval(()=>{ document.querySelectorAll("[data-cd]").forEach(e=>{ e.textContent = countdownText(e.dataset.cd); }); }, 1000);
 

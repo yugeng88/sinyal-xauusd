@@ -11,6 +11,7 @@ import time
 from datetime import datetime
 
 import app as A
+import cal_ai
 import news_context
 import notify
 
@@ -99,6 +100,17 @@ def snapshot():
             for ev in (news.get("events") or [])[:5]:
                 if ev.get("id"):
                     grab(f"/api/news?id={ev['id']}")
+        cal = ((api.get("/api/news") or {}).get("calendar") or {}).get("events")
+        if cal:
+            h1 = api.get("/api/signal?symbol=XAUUSD&tf=H1") or {}
+            sg = h1.get("signal") or {}
+            cal_ai.jalankan(cal, sg.get("price") if h1.get("mt5") else None, sg.get("score"), _get_cached)
+            hasil = {e["id"]: e["ai"] for e in cal if e.get("ai")}
+            for k, v in api.items():                      # tampilan berita lain memakai kalender yang sama
+                if k.startswith("/api/news"):
+                    for e in (v.get("calendar") or {}).get("events") or []:
+                        if e["id"] in hasil:
+                            e["ai"] = hasil[e["id"]]
         grab("/healthz")
         candles = {}
         for s in A.SYMS:
