@@ -28,6 +28,7 @@ for _k in [k for k, v in os.environ.items() if not v.strip()]:
 
 import app as A
 import notify
+import publish
 
 QKEY = os.getenv("QUEUE_KEY", "sinyal:mt5q").strip() or "sinyal:mt5q"
 
@@ -96,7 +97,16 @@ def run_cron():
         log(f"cron ok, notifikasi {n}")
 
 
+def set_dashboard_url():
+    """Klik notifikasi membuka dasbor GitHub Pages (alamat lain: isi Variable DASHBOARD_URL)."""
+    owner, _, repo = os.getenv("GITHUB_REPOSITORY", "").partition("/")
+    url = os.getenv("DASHBOARD_URL") or (f"https://{owner.lower()}.github.io/{repo}/" if repo else "")
+    if url:
+        os.environ["APP_URL"] = url
+
+
 def main():
+    set_dashboard_url()
     if not notify._redis():
         log("ERROR: KV_REST_API_URL/KV_REST_API_TOKEN belum diisi. Worker butuh Redis untuk membaca antrean EA.")
         return 2
@@ -130,6 +140,7 @@ def main():
         if time.time() >= next_cron:
             run_cron()
             next_cron = time.time() + CRON_S
+        publish.publish()
         if LOOP_MIN <= 0 or time.time() >= end:
             break
         time.sleep(min(POLL_S * (1 + min(fails, 5)), max(end - time.time(), 0)))

@@ -11,10 +11,10 @@ HTML = r'''<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GEGER">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=19.62">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=19.62">
-<link rel="shortcut icon" href="/favicon.ico?v=19.62">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=19.62">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=19.62">
+<link rel="shortcut icon" href="favicon.ico?v=19.62">
 <title>GEGER Trading Signal</title>
 <style>
 /* ---- palet tema v19.51 (tema sinyal; nav bawah gaya CRT): gelap = Emas Klasik, terang = krem-emas; otomatis mengikuti sistem (prefers-color-scheme) ---- */
@@ -331,7 +331,7 @@ body:not([data-view="home"]) .disc{display:none}
 </head>
 <body data-view="home">
 <main>
-  <header class="brand"><img src="/icon-192.png?v=19.62" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
+  <header class="brand"><img src="icon-192.png?v=19.62" alt="" width="48" height="48"><div class="bt"><b>GEGER</b><span>TRADING SIGNAL</span></div></header>
   <div class="stick">
   <div class="tabs" role="tablist" aria-label="Pilih instrumen">
     <button class="tab" role="tab" id="tab-XAUUSD" data-sym="XAUUSD"><span class="ti" aria-hidden="true"></span><span>XAUUSD</span></button>
@@ -412,6 +412,38 @@ body:not([data-view="home"]) .disc{display:none}
   <button type="button" data-nav="set"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span><span class="bl">Pengaturan</span></button>
 </div></nav>
 
+<script>
+/* v19.66: di GitHub Pages tidak ada server; jawaban /api dibaca dari cabang `data` repo (ditulis worker) */
+(function(){
+  if(!location.hostname.endsWith("github.io")) return;
+  const real = window.fetch.bind(window), repo = location.hostname.split(".")[0] + "/" + location.pathname.split("/")[1];
+  let doc = null, at = 0, job = null;
+  async function pull(){
+    try{ const r = await real(`https://api.github.com/repos/${repo}/contents/data.json?ref=data`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-cache"}); if(r.ok) return await r.json(); }catch(e){}
+    const r = await real(`https://raw.githubusercontent.com/${repo}/data/data.json`,{cache:"no-store"});   // cadangan bila kuota API habis (bisa telat 5 menit)
+    if(!r.ok) throw new Error("data belum ada");
+    return await r.json();
+  }
+  function load(){
+    if(doc && Date.now()-at < 75000) return Promise.resolve(doc);
+    if(!job) job = pull().then(j=>{ if(!doc || j.at >= doc.at) doc = j; at = Date.now(); return doc; }).finally(()=>{ job = null; });
+    return job;
+  }
+  const reply = j => new Response(JSON.stringify(j),{headers:{"Content-Type":"application/json"}});
+  window.fetch = async function(u, o){
+    if(typeof u !== "string" || !/^\/(api\/|healthz)/.test(u)) return real(u, o);
+    if(u.startsWith("/api/offset")) return reply({saved:false, shared:false});
+    const d = await load(), q = new URL(u, location.origin);
+    let key = u;
+    if(q.pathname === "/api/news") key = d.api["/api/news?id="+q.searchParams.get("id")] ? "/api/news?id="+q.searchParams.get("id") : "/api/news";
+    if(q.pathname === "/api/quote") return reply({price:null, message:"Penyesuaian harga tidak tersedia di dasbor ini (harga sudah dari MT5)."});
+    if(!d.api[key]) throw new Error("data belum ada");
+    const j = JSON.parse(JSON.stringify(d.api[key]));
+    if(j.now) j.now = new Date().toISOString();     // supaya "diperbarui ... menit lalu" jujur
+    return reply(j);
+  };
+})();
+</script>
 <script>
 const $ = id => document.getElementById(id);
 const ICONS = {

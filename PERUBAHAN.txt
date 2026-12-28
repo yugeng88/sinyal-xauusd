@@ -1,3 +1,6 @@
+PERUBAHAN: sinyal v19.66 (dasbor di GitHub Pages, tanpa Vercel)
+Lihat PASANG_DARI_HP.txt. EA, VPS, strategi, dan notifikasi ntfy tidak diubah.
+
 TAMBAHAN (untuk hari Minggu, server tampilan di Render): render.yaml dan PANDUAN_RENDER_TAMPILAN.md (keduanya baru,
   tidak perlu diupload ke GitHub kecuali Anda mau memakai Blueprint). Isi Render hanya 3 variabel; lihat panduan.
 CRT: gunakan crt-sniper-v39.zip (alamat server diingat di HP lewat ?mt5=).
