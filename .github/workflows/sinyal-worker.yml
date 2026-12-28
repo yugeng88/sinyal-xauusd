@@ -14,7 +14,7 @@ concurrency:
   group: sinyal-worker
   cancel-in-progress: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.loop != 'true') }}
 permissions:
-  contents: read
+  contents: write                # v19.66: menulis data dasbor ke cabang `data`
   actions: write                 # agar run ini bisa menyambung run berikutnya
 jobs:
   worker:
@@ -57,6 +57,8 @@ jobs:
           POLL_S: ${{ vars.POLL_S }}
           CRON_S: ${{ vars.CRON_S }}
           LOOP_MIN: ${{ vars.LOOP_MIN || '50' }}
+          GH_TOKEN: ${{ github.token }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
       - name: Sambung run berikutnya
         if: steps.run.outcome == 'success' && (vars.LOOP_MIN || '50') != '0'   # hanya bila worker selesai normal (galat konfigurasi tidak memicu putaran cepat)
         env:
