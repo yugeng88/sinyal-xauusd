@@ -93,9 +93,6 @@ def snapshot():
                     grab(f"/api/confirm?symbol={s}&tf={tf}")
         if idle_due:
             _prev["idle"] = t
-        for s in ("XAUUSD", "NASDAQ"):
-            if s in alive or idle_due:
-                grab(f"/api/momentum?symbol={s}")
         if t - _prev["slow"] >= SLOW_S:
             _prev["slow"] = t
             news = grab("/api/news") or {}

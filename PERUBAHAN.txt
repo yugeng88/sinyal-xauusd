@@ -1,3 +1,6 @@
+PERUBAHAN: sinyal v19.70
+- News Momentum (XAUUSD dan NASDAQ) dihapus dari tab NEWS dan notifikasinya dimatikan.
+
 PERUBAHAN: sinyal v19.69
 - Analisis AI tampil lagi di tab NEWS, hanya 24 jam sebelum sampai 3 jam sesudah berita, sekali per berita per tahap.
 
