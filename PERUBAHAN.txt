@@ -1,3 +1,6 @@
+PERUBAHAN: sinyal v19.69
+- Analisis AI tampil lagi di tab NEWS, hanya 24 jam sebelum sampai 3 jam sesudah berita, sekali per berita per tahap.
+
 PERUBAHAN: sinyal v19.68
 - Notifikasi entry/konfirmasi/keluar/melemah dari aplikasi sinyal dimatikan. Notifikasi berita tetap. CRT tidak diubah.
 

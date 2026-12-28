@@ -107,6 +107,7 @@ def set_dashboard_url():
 
 def main():
     set_dashboard_url()
+    publish.pasang_hemat_ai()
     os.environ.setdefault("NOTIFY_SINYAL", "0")          # v19.68: hanya notifikasi berita
     if not notify._redis():
         log("ERROR: KV_REST_API_URL/KV_REST_API_TOKEN belum diisi. Worker butuh Redis untuk membaca antrean EA.")

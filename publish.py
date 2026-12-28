@@ -8,8 +8,10 @@ import os
 import subprocess
 import tempfile
 import time
+from datetime import datetime
 
 import app as A
+import news_context
 import notify
 
 _kv = {}                      # salinan nilai Redis (hanya worker yang menulis kunci-kunci ini)
@@ -32,6 +34,34 @@ def _get_cached(key):
 
 notify.kv_set = _set_cached
 
+# v19.69: AI hanya di sekitar jam berita, dan satu kali per berita per tahap (hasil disimpan di Redis)
+AI_BEFORE_H, AI_AFTER_H = 24, 3
+_ai_real = news_context.ai_analyze
+
+
+def _ai_hemat(payload, cache_key, now_ts=None, **kw):
+    t = time.time() if now_ts is None else now_ts
+    try:
+        t0 = datetime.fromisoformat(payload["berita"]["waktu_rilis_utc"]).timestamp()
+    except (KeyError, TypeError, ValueError):
+        t0 = 0.0
+    if not t0 - AI_BEFORE_H * 3600 <= t <= t0 + AI_AFTER_H * 3600:
+        return {"available": False, "ok": False, "reason": "Analisis AI hanya aktif di sekitar jam berita"}
+    key = f"ai:{cache_key}"
+    saved = _get_cached(key)
+    if saved:
+        return json.loads(saved)
+    res = _ai_real(payload, cache_key, now_ts=now_ts, **kw)
+    if res.get("ok"):
+        notify.kv_set(key, json.dumps(res), ttl=2 * 86400)
+    return res
+
+
+
+def pasang_hemat_ai():
+    """Dipasang worker saat mulai (tidak saat modul diimpor)."""
+    news_context.ai_analyze = _ai_hemat
+
 
 def enabled():
     return bool(os.getenv("GH_TOKEN") and os.getenv("GITHUB_REPOSITORY"))
@@ -53,8 +83,6 @@ def snapshot():
         except Exception as e:  # noqa: BLE001 - satu bagian gagal tidak boleh menghentikan yang lain
             print("publish:", path, type(e).__name__, flush=True)
 
-    # v19.67: penerbitan 24 jam tidak boleh memakai token API Claude (aktifkan: DASHBOARD_AI=1)
-    key = None if os.getenv("DASHBOARD_AI") == "1" else os.environ.pop("ANTHROPIC_API_KEY", None)
     try:
         alive = A.mt5_alive_map()
         idle_due = t - _prev.get("idle", 0) >= IDLE_S
@@ -88,8 +116,6 @@ def snapshot():
                     candles[f"{s}:{tf}"] = rec
     finally:
         notify.kv_get, notify.offset_record = old_get, old_off
-        if key is not None:
-            os.environ["ANTHROPIC_API_KEY"] = key
     _prev["api"] = api
     return {"at": time.time(), "version": A.VERSION, "api": api}, candles
 
