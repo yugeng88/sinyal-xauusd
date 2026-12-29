@@ -1,3 +1,6 @@
+PERUBAHAN: sinyal v19.72
+- Kalender: daftar kosong tidak lagi menyebut "tidak ada berita dalam 31 hari"; batas jangkauan feed ditampilkan (feed gratis hanya pekan berjalan).
+
 PERUBAHAN: sinyal v19.71
 - Berita high di Kalender (di luar Radar) mendapat analisis AI dan arah XAUUSD (BUY/SELL/TUNGGU), tanpa level entry. Notifikasi bila BUY/SELL.
 
