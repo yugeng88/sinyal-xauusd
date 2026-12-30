@@ -1,3 +1,6 @@
+PERUBAHAN: sinyal v19.74
+- Kalender: berita medium disaring, hanya yang biasanya berpengaruh ke XAUUSD. Semua: NEWS_CAL_MEDIUM=all.
+
 PERUBAHAN: sinyal v19.73
 - Kalender: berita USD high + medium sesudah pekan berjalan diambil dari TradingView (tidak resmi). Matikan: NEWS_CAL_TV=off.
 

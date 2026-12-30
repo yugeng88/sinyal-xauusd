@@ -324,6 +324,21 @@ def merge_tv(rows, extra):
     return (rows or []) + add if (rows or add) else None
 
 
+# v19.74: berita medium hanya yang biasanya paling menggerakkan XAUUSD (tenaga kerja, inflasi, aktivitas, The Fed)
+GOLD_MEDIUM = re.compile(
+    r"\bADP\b|JOLTS|^(initial jobless|unemployment) claims$|ISM (manufacturing|services|non-manufacturing) PMI|"
+    r"^(CB )?consumer confidence|(michigan|UoM) consumer sentiment|^(core )?PPI( MoM| m/m)|^core PCE|^(core )?retail sales( MoM| m/m)|"
+    r"GDP (growth rate|q/q)|^(core )?durable goods orders( MoM| m/m)|FOMC.*minutes|fed (chair|chairman)", re.I)
+
+
+def gold_only(rows):
+    """High tetap semua; medium disaring. NEWS_CAL_MEDIUM=all untuk menampilkan semua."""
+    if rows is None or os.getenv("NEWS_CAL_MEDIUM", "").strip().lower() == "all":
+        return rows
+    return [r for r in rows if str(r.get("impact", "")).strip().lower() != "medium"
+            or GOLD_MEDIUM.search(str(r.get("title") or "").strip())]
+
+
 def _feed_all(now_ts=None):
     """Baris pekan ini (pakai cache news._feed_rows: tidak menambah permintaan) + pekan depan bila ada."""
     rows = news._feed_rows(now_ts=now_ts)
@@ -336,7 +351,7 @@ def _feed_all(now_ts=None):
         rows = news._feed_rows(now_ts=now_ts, hot=True)          # sekitar rilis: baca lebih sering agar Actual cepat terbaca
     nxt = next_week_rows(now_ts)
     base = (rows or []) + (nxt or [])
-    return merge_tv(base, tv_rows(now_ts))
+    return gold_only(merge_tv(base, tv_rows(now_ts)))
 
 
 def feed_until(rows):
