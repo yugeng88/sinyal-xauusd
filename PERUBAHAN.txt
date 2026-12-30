@@ -1,3 +1,6 @@
+PERUBAHAN: sinyal v19.73
+- Kalender: berita USD high + medium sesudah pekan berjalan diambil dari TradingView (tidak resmi). Matikan: NEWS_CAL_TV=off.
+
 PERUBAHAN: sinyal v19.72
 - Kalender: daftar kosong tidak lagi menyebut "tidak ada berita dalam 31 hari"; batas jangkauan feed ditampilkan (feed gratis hanya pekan berjalan).
 

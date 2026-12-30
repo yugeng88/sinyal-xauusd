@@ -33,7 +33,7 @@ import icons
 import page
 import signals
 
-VERSION = "19.72"
+VERSION = "19.73"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -448,12 +448,12 @@ def calendar_payload(ts, curated=None, actual=None):
                   "status": e["status"], "minutes": e["minutes"]}
                  for e in cur if lo <= datetime.fromisoformat(e["t0"]) <= hi]
         try:
-            fu = news_calendar.feed_until(news_calendar._feed_all())
+            fu = news_calendar.feed_until([r for r in news_calendar._feed_all() or [] if r.get("src") != "tradingview"])
         except Exception:  # noqa: BLE001
             fu = None
         return {"events": cal, "impact": sorted(news_calendar.impacts()), "currencies": "ALL" if cc is None else sorted(cc),
                 "days": news_calendar.LIST_AHEAD_DAYS, "radar": radar, "feed_until": fu,
-                "feed": {"ok": st["ok"], "error": st["error"]},
+                "feed": {"ok": st["ok"], "error": st["error"]}, "tv": news_calendar.tv_status(),
                 "guard": news_calendar.guard(ts, cal, _curated_for_guard(cur))}
     except Exception as e:  # noqa: BLE001  kalender tambahan tidak boleh merusak halaman
         return {"events": [], "impact": [], "feed": {"ok": False, "error": type(e).__name__}, "guard": []}

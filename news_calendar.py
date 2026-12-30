@@ -200,7 +200,7 @@ def from_rows(rows, allowed=None):
         title = str(r.get("title") or "").strip()
         if t0 is None or not cur or not title:
             continue
-        ev = _event(cur, title, t0, imp, r.get("forecast"), r.get("previous"), r.get("actual"), "feed")
+        ev = _event(cur, title, t0, imp, r.get("forecast"), r.get("previous"), r.get("actual"), r.get("src") or "feed")
         if ev["id"] in seen:
             continue
         seen.add(ev["id"])
@@ -268,6 +268,62 @@ def next_week_rows(now_ts=None, fetch=None):
     return _next["rows"]
 
 
+# v19.73: pelengkap dari kalender TradingView (jalur tidak resmi) untuk tanggal di luar jangkauan feed Forex Factory
+TV_URL = "https://economic-calendar.tradingview.com/events"
+_tv = {"at": 0.0, "rows": [], "ok": False, "err": None}
+
+
+def _tv_num(e, key):
+    v = e.get(key)
+    if v is None or v == "":
+        return None
+    unit, scale = str(e.get("unit") or ""), str(e.get("scale") or "")
+    v = f"{v:g}" if isinstance(v, (int, float)) else str(v)
+    return f"{v}{scale}%" if unit == "%" else f"{v}{scale}"
+
+
+def tv_rows(now_ts=None, fetch=None):
+    """Baris TradingView (USD, high + medium) dalam bentuk baris feed. Tidak pernah melempar error."""
+    t = time.time() if now_ts is None else now_ts
+    if os.getenv("NEWS_FEED", "").strip().lower() in ("off", "0", "no") or os.getenv("NEWS_CAL_TV", "").strip().lower() in ("off", "0", "no"):
+        return []
+    if _tv["at"] and t - _tv["at"] < (NEXT_TTL if _tv["ok"] else NEXT_FAIL_TTL):
+        return _tv["rows"]
+    _tv["at"] = t
+    try:
+        if fetch is not None:
+            data = fetch()
+        else:
+            now = datetime.fromtimestamp(t, timezone.utc)
+            fmt = "%Y-%m-%dT%H:%M:%S.000Z"
+            r = requests.get(TV_URL, timeout=8, headers={"User-Agent": "Mozilla/5.0", "Origin": "https://www.tradingview.com"},
+                             params={"from": now.strftime(fmt), "to": (now + timedelta(days=LIST_AHEAD_DAYS)).strftime(fmt), "countries": "US"})
+            r.raise_for_status()
+            data = r.json()
+        rows = []
+        for e in data["result"]:
+            imp = {1: "High", 0: "Medium"}.get(e.get("importance"))
+            if imp:
+                rows.append({"country": "USD", "title": e.get("title"), "date": e.get("date"), "impact": imp, "src": "tradingview",
+                             "forecast": _tv_num(e, "forecast"), "previous": _tv_num(e, "previous"), "actual": _tv_num(e, "actual")})
+        _tv.update(rows=rows, ok=True, err=None)
+    except Exception as ex:  # noqa: BLE001
+        _tv.update(ok=False, err=f"{type(ex).__name__}: {ex}"[:120])
+    return _tv["rows"]
+
+
+def tv_status():
+    return {"ok": _tv["ok"], "error": _tv["err"]}
+
+
+def merge_tv(rows, extra):
+    """Forex Factory diutamakan: TradingView hanya dipakai sesudah baris terakhir feed, agar tidak dobel."""
+    last = feed_until(rows)
+    cut = datetime.fromisoformat(last) if last else None
+    add = [r for r in extra if (t := _parse_ts(r)) is not None and (cut is None or t > cut)]
+    return (rows or []) + add if (rows or add) else None
+
+
 def _feed_all(now_ts=None):
     """Baris pekan ini (pakai cache news._feed_rows: tidak menambah permintaan) + pekan depan bila ada."""
     rows = news._feed_rows(now_ts=now_ts)
@@ -279,7 +335,8 @@ def _feed_all(now_ts=None):
     if hot:
         rows = news._feed_rows(now_ts=now_ts, hot=True)          # sekitar rilis: baca lebih sering agar Actual cepat terbaca
     nxt = next_week_rows(now_ts)
-    return (rows or []) + (nxt or []) if (rows or nxt) else None
+    base = (rows or []) + (nxt or [])
+    return merge_tv(base, tv_rows(now_ts))
 
 
 def feed_until(rows):
