@@ -73,6 +73,43 @@ def ringkas(j):
     return " | ".join(out)
 
 
+ALERT_S = _num("ALERT_S", 900, 300)          # tanpa data EA selama ini -> notifikasi ke HP
+ALERT_ULANG_S = 3 * 3600                     # selama masih putus, ingatkan lagi tiap 3 jam
+
+
+def jaga_ea(diterima):
+    """Beri tahu HP bila data EA berhenti, dan saat masuk lagi. Waktunya disimpan di Redis agar awet antar run."""
+    try:
+        now = time.time()
+        if diterima:
+            if notify.kv_get("sinyal:ea_alert"):
+                if not _kabari("Data MT5 sudah masuk lagi", "EA kembali mengirim data.", 3):
+                    return
+                notify.forget("sinyal:ea_alert")
+            notify.kv_set("sinyal:ea_last", now, ttl=7 * 86400)
+            return
+        last = notify.kv_get("sinyal:ea_last")
+        if not last:
+            notify.kv_set("sinyal:ea_last", now, ttl=7 * 86400)
+            return
+        diam = now - float(last)
+        if diam < ALERT_S or notify.kv_get("sinyal:ea_alert"):
+            return
+        if _kabari("Data MT5 BERHENTI",
+                   f"Tidak ada data dari EA selama {int(diam // 60)} menit. Harga dan sinyal memakai data "
+                   "cadangan atau kosong. Jangan andalkan level entry sampai ada kabar masuk lagi.", 5):
+            notify.kv_set("sinyal:ea_alert", 1, ttl=ALERT_ULANG_S)
+    except Exception as e:  # noqa: BLE001 - peringatan tidak boleh mematikan worker
+        log(f"penjaga EA galat: {type(e).__name__}: {str(e)[:120]}")
+
+
+def _kabari(judul, isi, prioritas):
+    hasil = notify.send(judul, isi, priority=prioritas)
+    ok = any(r.get("ok") for r in hasil or [])
+    log(f"peringatan '{judul}': " + ("terkirim" if ok else "GAGAL terkirim"))
+    return ok
+
+
 def process(raw):
     """Proses satu kiriman EA. Kembalikan ringkasan teks, atau None bila dilewati."""
     try:
@@ -156,6 +193,7 @@ def main():
             last_warn = time.time()
             log(f"PERINGATAN: tidak ada kiriman EA selama {int((last_warn - last_item) / 60)} menit. "
                 "Cek MT5 dan tulisan Status di chart.")
+        diterima = 0
         for raw in items:
             try:
                 s = process(raw)
@@ -164,7 +202,10 @@ def main():
                 continue
             if s:
                 total += 1
+                diterima += 1
                 log(s)
+        if not fails:
+            jaga_ea(diterima)
         if time.time() >= next_cron:
             run_cron()
             next_cron = time.time() + CRON_S
