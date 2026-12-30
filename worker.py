@@ -59,12 +59,29 @@ def pop_batch():
     return list(r) if isinstance(r, list) else [r]
 
 
+def ringkas(j):
+    """Simbol dan timeframe yang benar-benar ada isinya dalam satu kiriman (tanpa harga atau kunci)."""
+    syms = j.get("symbols") if isinstance(j.get("symbols"), dict) else {}
+    out = []
+    for s in A.SYMS:
+        blk = syms.get(s)
+        if not isinstance(blk, dict):
+            out.append(f"{s}=TIDAK DIKIRIM")
+            continue
+        tf = blk.get("tf") or {}
+        out.append(f"{s}=" + (",".join(f"{k}:{len(v)}" for k, v in tf.items()) or "kosong"))
+    return " | ".join(out)
+
+
 def process(raw):
     """Proses satu kiriman EA. Kembalikan ringkasan teks, atau None bila dilewati."""
     try:
         j = json.loads(raw)
-    except (TypeError, ValueError):
-        log("kiriman rusak (bukan JSON), dilewati")
+    except (TypeError, ValueError) as e:
+        # Log repo publik: JANGAN cetak isi kiriman (ada kunci di dalamnya), cukup bentuknya.
+        t = str(raw).strip()
+        log(f"kiriman rusak (bukan JSON), dilewati: panjang={len(t)}, awal_kurung={t.startswith('{')}, "
+            f"akhir_kurung={t.endswith('}')}, galat_di_posisi={getattr(e, 'pos', '-')}")
         return None
     secret = os.getenv("CRON_SECRET", "").strip()
     if not secret or not hmac.compare_digest(str(j.get("key") or "").encode(), secret.encode()):
@@ -77,6 +94,7 @@ def process(raw):
     if sent and time.time() - sent > MAX_AGE_S:
         log(f"kiriman terlalu lama ({int(time.time() - sent)} detik), dilewati")
         return None
+    log("diterima:", ringkas(j))
     out = A.mt5_ingest(j)
     terkirim = out.get("sent") or []
     return (f"ingest ok: hitung {len(out.get('computed') or [])} sinyal, "
@@ -122,6 +140,7 @@ def main():
     end = time.time() + LOOP_MIN * 60
     next_cron = 0.0
     total = fails = 0
+    last_item = last_warn = time.time()
     log(f"worker mulai: antrean={QKEY}, loop={LOOP_MIN:g} menit, cek tiap {POLL_S:g} detik")
     while True:
         try:
@@ -131,6 +150,12 @@ def main():
             items = []
             fails += 1
             log(f"gagal baca antrean ({fails}): {type(e).__name__}: {str(e)[:120]}")
+        if items:
+            last_item = time.time()
+        elif not fails and time.time() - max(last_item, last_warn) >= 300:
+            last_warn = time.time()
+            log(f"PERINGATAN: tidak ada kiriman EA selama {int((last_warn - last_item) / 60)} menit. "
+                "Cek MT5 dan tulisan Status di chart.")
         for raw in items:
             try:
                 s = process(raw)
