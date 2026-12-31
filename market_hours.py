@@ -129,11 +129,13 @@ def _ny(u):
 
 
 def build(ev, minutes, label):
+    t = ev["at"].astimezone(UTC).replace(tzinfo=None) + timedelta(hours=7)
+    kapan = f"hari {HARI[t.weekday()]} jam {t:%H.%M} WIB"
     if ev["kind"] == "weekly":
-        title = f"⏰ PASAR TUTUP AKHIR PEKAN {minutes} MENIT LAGI"
+        title = f"⏰ Tutup {kapan} ({minutes} menit lagi)"
         extra = ("Tutup posisi atau perketat SL sebelum celah akhir pekan. BTCUSD tidak terpengaruh (pasar kripto buka terus).")
     else:
-        title = f"⏰ JEDA HARIAN PASAR {minutes} MENIT LAGI"
+        title = f"⏰ Jeda {kapan} ({minutes} menit lagi)"
         extra = "Spread bisa melebar dan harga bisa meloncat saat jeda."
     msg = (f"{label} tutup {_wib(ev['at'])} ({_ny(ev['at'])}).\n"
            f"Buka lagi {_wib(ev['reopen'])}.\n{extra}\n"

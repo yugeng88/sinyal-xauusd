@@ -1,3 +1,9 @@
+PERUBAHAN: sinyal v19.76
+- Judul notifikasi pasar tutup: "Tutup hari Sabtu jam 05.00 WIB (60 menit lagi)".
+
+PERUBAHAN: sinyal v19.75
+- worker.py diganti dengan versi terbaru (log isi kiriman EA, peringatan HP bila data MT5 berhenti / masuk lagi).
+
 PERUBAHAN: sinyal v19.74
 - Kalender: berita medium disaring, hanya yang biasanya berpengaruh ke XAUUSD. Semua: NEWS_CAL_MEDIUM=all.
 
