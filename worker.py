@@ -174,6 +174,14 @@ def main():
     if not notify.channels():
         log("PERINGATAN: belum ada kanal notifikasi (isi NTFY_TOPIC). Sinyal tetap dihitung tapi tidak dikirim.")
 
+    try:                                              # sekali per versi: bukti notifikasi pasar sampai ke HP
+        import market_hours
+        if notify.channels():
+            notify.deliver(f"mkt:aktif:{A.VERSION}", f"Notifikasi pasar aktif (v{A.VERSION})",
+                           market_hours.summary(A.pd.Timestamp.now(tz="UTC").to_pydatetime()), 4, ["white_check_mark"])
+    except Exception as e:  # noqa: BLE001
+        log(f"kabar aktif galat: {type(e).__name__}: {str(e)[:120]}")
+
     end = time.time() + LOOP_MIN * 60
     next_cron = 0.0
     total = fails = 0

@@ -1,3 +1,7 @@
+PERUBAHAN: sinyal v19.77
+- Libur emas 2027, notifikasi pasar sudah tutup / sudah buka, peringatan pasar diproses paling awal dan hasilnya tercatat di log.
+- Buka hari Minggu 18.00 New York (dulu 17.00). Pesan uji "Notifikasi pasar aktif" sekali per versi.
+
 PERUBAHAN: sinyal v19.76
 - Judul notifikasi pasar tutup: "Tutup hari Sabtu jam 05.00 WIB (60 menit lagi)".
 

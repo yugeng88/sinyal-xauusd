@@ -33,7 +33,7 @@ import icons
 import page
 import signals
 
-VERSION = "19.76"
+VERSION = "19.77"
 # v18: entry hanya diumumkan setelah konfirmasi M1. REQUIRE_M1=0 mengembalikan notifikasi "sinyal baru" lama;
 # SETUP_ALERT=1 tetap mengirim peringatan setup saat candle TF tutup (sebelum M1).
 REQUIRE_M1 = os.getenv("REQUIRE_M1", "1").strip() != "0"
@@ -833,6 +833,23 @@ def pre_stage(left):
     return "10" if left <= notify.NOW_MIN and notify.pre_now() else "30"
 
 
+def notify_market(ts, click=None):
+    """Peringatan akan tutup, sudah tutup, sudah buka. Dijalankan lebih dulu agar galat lain tidak menghalangi."""
+    import market_hours
+    now_ = ts.to_pydatetime()
+    out = []
+    warns = market_hours.due(now_)
+    for ev in warns + market_hours.status(now_):
+        for k in ev.get("also_mark", []):
+            notify.once(k)
+        r = notify.deliver(ev["key"], ev["title"], ev["message"], 4, ["alarm_clock"], click or app_url())
+        if r:
+            ok = any(x.get("ok") for x in r)
+            print(f"peringatan pasar '{ev['title']}': " + ("terkirim" if ok else f"GAGAL {r[0].get('error')}"), flush=True)
+            out.append({"jenis": "pasar_tutup", "target": ev["key"], "hasil": r})
+    return out
+
+
 def cron_run(ts=None, click=None):
     """Satu putaran pemeriksaan (dipanggil tiap menit oleh penjadwal luar). Idempotent."""
     ts = ts or pd.Timestamp.now(tz="UTC")
@@ -840,6 +857,10 @@ def cron_run(ts=None, click=None):
         return {"error": "Belum ada kanal notifikasi. Isi NTFY_TOPIC (atau token Telegram) di Vercel."}
     _drain()
     sent, notes, refreshed, status = [], [], [], []
+    try:
+        sent.extend(notify_market(ts, click))
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"catatan peringatan pasar: {type(e).__name__}")
     if data.td_over_cap():
         # Dulu: seluruh putaran cron berhenti (sinyal baru hanya muncul saat dasbor dibuka).
         # Sekarang: Twelve Data saja yang dilewati di data.get_candles, sumber cadangan tetap dipakai.
@@ -975,16 +996,6 @@ def cron_run(ts=None, click=None):
                 sent.append({"jenis": "news_salah", "target": row["id"], "hasil": r})
     except Exception as e:  # noqa: BLE001
         notes.append(f"catatan sinyal news: {type(e).__name__}")
-    try:
-        import market_hours
-        for ev in market_hours.due(ts.to_pydatetime()):
-            for k in ev["also_mark"]:
-                notify.once(k)
-            r = notify.deliver(ev["key"], ev["title"], ev["message"], 4, ["alarm_clock"], click or app_url())
-            if r:
-                sent.append({"jenis": "pasar_tutup", "target": ev["kind"], "hasil": r})
-    except Exception as e:  # noqa: BLE001
-        notes.append(f"catatan peringatan pasar: {type(e).__name__}")
     _last_cron["at"] = ts.isoformat()
     if time.time() - _cron_seen.get("w", 0) > 300:          # terbaca juga oleh instance lain; hemat kuota Redis
         notify.kv_set("last_cron", ts.isoformat())
